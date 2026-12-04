@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: deliveryiq
+      POSTGRES_USER: deliveryiq
+      POSTGRES_PASSWORD: deliveryiq-local-only
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - deliveryiq_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deliveryiq -d deliveryiq"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  deliveryiq_data:
