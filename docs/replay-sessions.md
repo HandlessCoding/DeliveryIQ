@@ -20,6 +20,16 @@ open the server reconstructs the schedule deterministically. A mismatched
 version is rejected by the client rather than silently presenting a different
 result. The server does not persist replay state or store incident notes.
 
+## Reviewer walkthrough
+
+Select **Try the 60-second demo** from the homepage, or **Start walkthrough**
+in Replay Sessions. The inline guide starts Rio on March 6, 2018 at the
+cutoff, compares a zero-delay run for the same date, then reveals both final
+counts. The existing replay controls stay available. Exit or finish to hide
+the hints and keep the comparison open. Opening an existing checkpoint does
+not start the walkthrough. The guide itself is not stored in a link or sent
+to a server; the existing share button still links to the primary checkpoint.
+
 ## Contract
 
 `GET /api/replay?date=2018-03-06&state=RJ&delay=8&duplicates=50&step=0`
