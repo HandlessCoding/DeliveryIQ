@@ -19,6 +19,7 @@ function setup(bookmark) {
   const nodes = new Map();
   const seen = [];
   const pending = [];
+  let focused = null;
   const defaults = html.matchAll(/\bid="([^"]+)"[^>]*>/g);
   for (const [markup, id] of defaults) {
     const handlers = new Map();
@@ -26,6 +27,7 @@ function setup(bookmark) {
     nodes.set(id, {
       value: markup.match(/value="([^"]+)"/)?.[1] || "", hidden: /\bhidden\b/.test(markup),
       options: [], textContent: "", disabled: false,
+      focus() { focused = id; }, scrollIntoView() {},
       addEventListener(event, handler) { handlers.set(event, handler); },
       replaceChildren(...options) { this.options = options; },
       fire(event) { handlers.get(event)({preventDefault() {}}); },
@@ -56,7 +58,7 @@ function setup(bookmark) {
   const Option = function (label, value) { this.label = label; this.value = value; };
   vm.runInNewContext(script, {window, document, Option, AbortController, fetch, setTimeout, clearTimeout, URL, URLSearchParams});
   const node = id => nodes.get("replay-session-" + id);
-  return {node, url, seen, pending, share: () => primaryShare[0](url.href)};
+  return {node, url, seen, pending, focus: () => focused, share: () => primaryShare[0](url.href)};
 }
 
 test("alternate queries the same cohort, initially matches primary time and keeps the original bookmark", async () => {
@@ -144,4 +146,79 @@ test("changing the primary cancels an in-flight alternate request without displa
   assert.equal(app.node("alternate-result").hidden, true);
   assert.equal(app.node("alternate-status").textContent, "");
   assert.match(app.node("status").textContent, /São Paulo/);
+});
+
+test("reviewer walkthrough guides the cutoff, timely comparison, and final totals without changing the URL", async () => {
+  const app = setup(false);
+  assert.equal(app.node("guide-cutoff").hidden, true);
+  assert.equal(app.seen.length, 0);
+  app.node("guide-start").fire("click");
+  await settle();
+  assert.equal(app.node("guide-cutoff").hidden, false);
+  assert.equal(app.focus(), "replay-session-guide-cutoff-title");
+  assert.match(app.node("guide-cutoff-copy").textContent, /42 of 217 overdue/);
+  assert.equal(app.node("frozen").textContent, "42 of 217 overdue");
+
+  const cutoffShare = app.share();
+  app.node("guide-compare").fire("click");
+  await settle();
+  assert.equal(app.node("guide-cutoff").hidden, true);
+  assert.equal(app.node("guide-comparison").hidden, false);
+  assert.equal(app.focus(), "replay-session-guide-comparison-title");
+  assert.match(app.node("guide-comparison-copy").textContent, /38 of 217 overdue, versus 42/);
+  assert.equal(app.share(), cutoffShare);
+  assert.equal(app.seen.length, 2);
+
+  app.node("guide-finish").fire("click");
+  assert.equal(app.node("guide-complete").hidden, false);
+  assert.equal(app.focus(), "replay-session-guide-complete-title");
+  assert.match(app.node("guide-complete-copy").textContent, /Both runs finish at 38 of 217 overdue.*42/);
+  assert.equal(app.node("primary-current").textContent, "38 of 217 overdue");
+  assert.equal(app.node("primary-issued").textContent, "42 of 217 overdue");
+  assert.equal(app.url.href, "https://example.test/");
+  assert.equal(app.seen.length, 2);
+  app.node("guide-done").fire("click");
+  assert.equal(app.node("guide-complete").hidden, true);
+  assert.equal(app.node("alternate-result").hidden, false);
+});
+
+test("a saved checkpoint does not start the guide, and exiting during a fetch does not reopen it", async () => {
+  const app = setup(true);
+  await settle();
+  assert.equal(app.node("guide-cutoff").hidden, true);
+  assert.match(app.node("cursor").textContent, /Step 4 of 10/);
+  let finish;
+  app.pending.push(params => new Promise(resolve => { finish = () => resolve(response(replay(params))); }));
+  app.node("guide-open").fire("click");
+  app.node("guide-exit").fire("click");
+  finish();
+  await settle();
+  assert.equal(app.node("guide-cutoff").hidden, true);
+  assert.equal(app.node("guide-exit").hidden, true);
+  assert.equal(app.focus(), "replay-session-guide-title");
+});
+
+test("the walkthrough recovers from a failed sample or alternate without disturbing manual replay", async () => {
+  const app = setup(false);
+  app.pending.push(async () => response({error: {message:"Unavailable"}}, false));
+  app.node("guide-open").fire("click");
+  await settle();
+  assert.match(app.node("guide-status").textContent, /could not load.*retry/);
+  assert.equal(app.node("guide-open").disabled, false);
+  app.node("guide-open").fire("click");
+  await settle();
+  const base = app.share();
+  app.pending.push(async () => response({error: {message:"Unavailable"}}, false));
+  app.node("guide-compare").fire("click");
+  await settle();
+  assert.equal(app.node("guide-comparison").hidden, true);
+  assert.equal(app.node("guide-compare").disabled, false);
+  assert.equal(app.share(), base);
+  app.node("delay").value = "2";
+  app.node("delay").fire("input");
+  assert.equal(app.node("guide-cutoff").hidden, true);
+  app.node("form").fire("submit");
+  await settle();
+  assert.match(app.node("status").textContent, /2h delay/);
+  assert.equal(app.node("guide-cutoff").hidden, true);
 });
