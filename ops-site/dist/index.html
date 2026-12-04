@@ -129,6 +129,7 @@
   <p class="kicker">API-BACKED SIMULATION</p>
   <h2 id="replay-session-title">Replay Sessions</h2>
   <p>Choose a historical state and day, then compare timely arrivals with a simulated confirmation delay. Duplicate delivery attempts are ignored without changing the issued edition.</p>
+  <div class="review-dimmer" aria-hidden="true"></div>
   <section id="reviewer-walkthrough" class="review-guide" aria-labelledby="replay-session-guide-title">
     <h3 id="replay-session-guide-title" tabindex="-1">Reviewer walkthrough</h3>
     <p>Try one Rio case to see how late confirmations change the report an analyst sees.</p>
@@ -148,11 +149,6 @@
   <p class="muted">The source supplies historical aggregates, not arrival times. Batches, delays and duplicates are simulated. The original historical replay is unchanged.</p>
   <p id="replay-session-status" role="status"></p>
   <div id="replay-session-result" hidden>
-    <section class="review-hint" id="replay-session-guide-cutoff" aria-labelledby="replay-session-guide-cutoff-title" hidden>
-      <h3 id="replay-session-guide-cutoff-title" tabindex="-1">1 of 3 · Start at the cutoff</h3>
-      <p id="replay-session-guide-cutoff-copy"></p>
-      <button type="button" class="primary" id="replay-session-guide-compare">Compare with no delay</button>
-    </section>
     <div class="metrics" id="replay-session-comparison" aria-label="Full-run comparison">
       <div><span>Issued without delay</span><strong id="replay-session-base">–</strong></div>
       <div><span>Issued with selected delay</span><strong id="replay-session-issue">–</strong></div>
@@ -171,9 +167,18 @@
         <span class="kicker">Current state</span><strong id="replay-session-current">–</strong>
         <p id="replay-session-event"></p><p id="replay-session-clock"></p>
       </div>
-      <div class="lag-card">
-        <span class="kicker">Original issued edition</span><strong id="replay-session-frozen">–</strong>
+      <div class="lag-card" id="replay-session-guide-cutoff-panel">
+        <span class="kicker">Original issued edition</span><strong id="replay-session-frozen" tabindex="-1">–</strong>
         <p id="replay-session-integrity"></p>
+        <section class="review-hint" id="replay-session-guide-cutoff" aria-labelledby="replay-session-guide-cutoff-title" hidden>
+          <h3 id="replay-session-guide-cutoff-title" tabindex="-1">1 of 3 · Start at the cutoff</h3>
+          <p id="replay-session-guide-cutoff-copy"></p>
+          <p id="replay-session-guide-cutoff-status" role="status" hidden></p>
+          <div class="toolbar">
+            <button type="button" class="primary" id="replay-session-guide-compare">Compare with no delay</button>
+            <button type="button" id="replay-session-guide-exit-cutoff">Exit walkthrough</button>
+          </div>
+        </section>
       </div>
     </div>
     <div class="case-share">
@@ -196,16 +201,6 @@
       </form>
       <p id="replay-session-alternate-status" role="status"></p>
       <div id="replay-session-alternate-result" hidden>
-        <section class="review-hint" id="replay-session-guide-comparison" aria-labelledby="replay-session-guide-comparison-title" hidden>
-          <h4 id="replay-session-guide-comparison-title" tabindex="-1">2 of 3 · Compare the two runs</h4>
-          <p id="replay-session-guide-comparison-copy"></p>
-          <button type="button" class="primary" id="replay-session-guide-finish">Show the final totals</button>
-        </section>
-        <section class="review-hint" id="replay-session-guide-complete" aria-labelledby="replay-session-guide-complete-title" hidden>
-          <h4 id="replay-session-guide-complete-title" tabindex="-1">3 of 3 · See what changed</h4>
-          <p id="replay-session-guide-complete-copy"></p>
-          <button type="button" id="replay-session-guide-done">Finish walkthrough</button>
-        </section>
         <div class="toolbar" role="group" aria-label="Alternate replay checkpoints">
           <button type="button" id="replay-session-alternate-prev">Previous alternate arrival</button>
           <button type="button" id="replay-session-alternate-next">Next alternate arrival</button>
@@ -213,23 +208,38 @@
         </div>
         <p class="muted" id="replay-session-alternate-help">The alternate opens at the latest arrival at or before the primary checkpoint time. You can then step it independently. Shared links include only the primary run.</p>
         <p id="replay-session-alternate-cursor" role="status"></p>
-        <table>
-          <caption>Primary and alternate run checkpoints</caption>
-          <thead><tr><th scope="col">Evidence</th><th scope="col">Primary run</th><th scope="col">Alternate run</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Settings</th><td id="replay-session-primary-settings"></td><td id="replay-session-alternate-settings"></td></tr>
-            <tr><th scope="row">Checkpoint</th><td id="replay-session-primary-checkpoint"></td><td id="replay-session-alternate-checkpoint"></td></tr>
-            <tr><th scope="row">Received at (UTC)</th><td id="replay-session-primary-time"></td><td id="replay-session-alternate-time"></td></tr>
-            <tr><th scope="row">Event</th><td id="replay-session-primary-event"></td><td id="replay-session-alternate-event"></td></tr>
-            <tr><th scope="row">Current overdue</th><td id="replay-session-primary-current"></td><td id="replay-session-alternate-current"></td></tr>
-            <tr><th scope="row">Original issued overdue</th><td id="replay-session-primary-issued"></td><td id="replay-session-alternate-issued"></td></tr>
-            <tr><th scope="row">Latest revised overdue</th><td id="replay-session-primary-revised"></td><td id="replay-session-alternate-revised"></td></tr>
-            <tr><th scope="row">Duplicates ignored</th><td id="replay-session-primary-duplicates"></td><td id="replay-session-alternate-duplicates"></td></tr>
-            <tr><th scope="row">Late confirmations applied</th><td id="replay-session-primary-late"></td><td id="replay-session-alternate-late"></td></tr>
-            <tr><th scope="row">Overdue at issue (full run)</th><td id="replay-session-primary-full-issue"></td><td id="replay-session-alternate-full-issue"></td></tr>
-            <tr><th scope="row">Final overdue (full run)</th><td id="replay-session-primary-final"></td><td id="replay-session-alternate-final"></td></tr>
-          </tbody>
-        </table>
+        <div id="replay-session-guide-compare-panel">
+          <section class="review-hint" id="replay-session-guide-comparison" aria-labelledby="replay-session-guide-comparison-title" hidden>
+            <h4 id="replay-session-guide-comparison-title" tabindex="-1">2 of 3 · Compare the two runs</h4>
+            <p id="replay-session-guide-comparison-copy"></p>
+            <div class="toolbar">
+              <button type="button" class="primary" id="replay-session-guide-finish">Show the final totals</button>
+              <button type="button" id="replay-session-guide-exit-comparison">Exit walkthrough</button>
+            </div>
+          </section>
+          <section class="review-hint" id="replay-session-guide-complete" aria-labelledby="replay-session-guide-complete-title" hidden>
+            <h4 id="replay-session-guide-complete-title" tabindex="-1">3 of 3 · See what changed</h4>
+            <p id="replay-session-guide-complete-copy"></p>
+            <button type="button" id="replay-session-guide-done">Finish walkthrough</button>
+          </section>
+          <table>
+            <caption id="replay-session-compare-evidence" tabindex="-1">Primary and alternate run checkpoints</caption>
+            <thead><tr><th scope="col">Evidence</th><th scope="col">Primary run</th><th scope="col">Alternate run</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Settings</th><td id="replay-session-primary-settings"></td><td id="replay-session-alternate-settings"></td></tr>
+              <tr><th scope="row">Checkpoint</th><td id="replay-session-primary-checkpoint"></td><td id="replay-session-alternate-checkpoint"></td></tr>
+              <tr><th scope="row">Received at (UTC)</th><td id="replay-session-primary-time"></td><td id="replay-session-alternate-time"></td></tr>
+              <tr><th scope="row">Event</th><td id="replay-session-primary-event"></td><td id="replay-session-alternate-event"></td></tr>
+              <tr data-guide-evidence="complete"><th scope="row">Current overdue</th><td id="replay-session-primary-current"></td><td id="replay-session-alternate-current"></td></tr>
+              <tr data-guide-evidence="comparison complete"><th scope="row">Original issued overdue</th><td id="replay-session-primary-issued"></td><td id="replay-session-alternate-issued"></td></tr>
+              <tr><th scope="row">Latest revised overdue</th><td id="replay-session-primary-revised"></td><td id="replay-session-alternate-revised"></td></tr>
+              <tr><th scope="row">Duplicates ignored</th><td id="replay-session-primary-duplicates"></td><td id="replay-session-alternate-duplicates"></td></tr>
+              <tr><th scope="row">Late confirmations applied</th><td id="replay-session-primary-late"></td><td id="replay-session-alternate-late"></td></tr>
+              <tr><th scope="row">Overdue at issue (full run)</th><td id="replay-session-primary-full-issue"></td><td id="replay-session-alternate-full-issue"></td></tr>
+              <tr><th scope="row">Final overdue (full run)</th><td id="replay-session-primary-final"></td><td id="replay-session-alternate-final"></td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   </div>

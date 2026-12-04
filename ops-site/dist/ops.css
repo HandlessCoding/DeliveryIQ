@@ -35,7 +35,26 @@
 .review-start{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.5rem .85rem;border-radius:.55rem;background:#075b4d;color:#fff;text-decoration:none;font-weight:730}
 .review-start:hover{background:#064c41}.review-start:focus-visible{outline:3px solid #167562;outline-offset:3px}
 .review-guide,.review-hint{padding:.85rem 1rem;margin:1rem 0;border:1px solid #badbd2;border-left:4px solid #167562;border-radius:.55rem;background:#eef8f5}
+.review-hint .toolbar{margin:0}
 .review-guide{scroll-margin-top:1rem}.review-guide h3,.review-hint h3,.review-hint h4{margin:0 0 .35rem;font-size:1.05rem;letter-spacing:0}
 .review-guide p,.review-hint p{margin:0 0 .65rem}.review-guide p[role="status"]{margin:.6rem 0 0}
 .review-guide .toolbar{margin:0;gap:.45rem}.review-guide button,.review-hint button{min-height:2.75rem;max-width:100%}
 .review-guide [tabindex="-1"]:focus,.review-hint [tabindex="-1"]:focus{outline:2px solid #167562;outline-offset:3px}
+
+/* The veil has no hit area. The active card stays in normal document flow. */
+.review-dimmer{display:none;position:fixed;inset:0;z-index:4;background:rgba(42,49,54,.48);pointer-events:none}
+#replay-sessions[data-walkthrough-stage] .review-dimmer{display:block}
+#replay-sessions[data-walkthrough-stage="intro"] .review-guide,
+#replay-sessions[data-walkthrough-stage="cutoff"] #replay-session-guide-cutoff-panel,
+#replay-sessions:is([data-walkthrough-stage="comparison"],[data-walkthrough-stage="complete"]) #replay-session-guide-compare-panel{
+  position:relative;z-index:5;outline:2px solid #167562;outline-offset:3px;scroll-margin-block:1rem
+}
+#replay-sessions[data-walkthrough-stage="cutoff"] #replay-session-guide-cutoff-panel{grid-column:1/-1;grid-row:1}
+#replay-sessions[data-walkthrough-stage="cutoff"] #replay-session-integrity{display:none}
+#replay-session-guide-cutoff{margin:.65rem 0 0}
+#replay-sessions:is([data-walkthrough-stage="comparison"],[data-walkthrough-stage="complete"]) #replay-session-guide-compare-panel{
+  padding:.65rem .8rem .8rem;background:#fff;border-radius:.65rem
+}
+#replay-sessions:is([data-walkthrough-stage="comparison"],[data-walkthrough-stage="complete"]) .review-hint{margin-top:0}
+#replay-sessions[data-walkthrough-stage="comparison"] #replay-session-guide-compare-panel tbody tr:not([data-guide-evidence~="comparison"]),
+#replay-sessions[data-walkthrough-stage="complete"] #replay-session-guide-compare-panel tbody tr:not([data-guide-evidence~="complete"]){display:none}

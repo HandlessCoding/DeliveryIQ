@@ -19,6 +19,11 @@
   const alternateResult = id("alternate-result");
   const reviewCase = {date: "2018-03-06", state: "RJ", delay: 8, duplicates: 50, step: 0};
   const guideSteps = ["cutoff", "comparison", "complete"];
+  const guideIntro = document.getElementById("reviewer-walkthrough");
+  const spotlights = {
+    intro: guideIntro, cutoff: id("guide-cutoff-panel"),
+    comparison: id("guide-compare-panel"), complete: id("guide-compare-panel")
+  };
   let guide = null;
   const put = (key, value) => { id(key).textContent = value; };
   const describe = (value, due) => value == null ? "Not issued" : value + " of " + due + " overdue";
@@ -227,33 +232,45 @@
     }
   }
 
-  function focusGuide(target) {
-    const heading = id("guide-" + target);
-    heading.focus({preventScroll: true});
-    heading.scrollIntoView({block: "nearest", behavior: "instant"});
+  function focusGuide(target, region = null) {
+    const element = id(target);
+    element.focus({preventScroll: true});
+    (region || element).scrollIntoView({block: "nearest", behavior: "instant"});
   }
 
   function setGuideStage(stage, message = "") {
     for (const step of guideSteps) id("guide-" + step).hidden = step !== stage;
-    id("guide-status").hidden = !message;
-    put("guide-status", message);
+    const statusTarget = stage === "cutoff" ? "guide-cutoff-status" : "guide-status";
+    for (const destination of ["guide-status", "guide-cutoff-status"]) {
+      const status = destination === statusTarget ? message : "";
+      put(destination, status);
+      id(destination).hidden = !status;
+    }
     id("guide-exit").hidden = !guide;
     id("guide-open").disabled = stage === "starting";
     id("guide-open").textContent = guide ? "Restart walkthrough" : "Start walkthrough";
+    if (guide) {
+      guide.stage = spotlights[stage] ? stage : "intro";
+      page.dataset.walkthroughStage = guide.stage;
+    } else {
+      delete page.dataset.walkthroughStage;
+    }
   }
 
   function closeGuide(restoreFocus = false) {
     if (!guide) return;
+    const target = guide.stage === "cutoff" ? "frozen"
+      : guide.stage === "intro" ? "guide-title" : "compare-evidence";
     guide = null;
     setGuideStage(null);
-    if (restoreFocus) focusGuide("title");
+    if (restoreFocus) focusGuide(target);
   }
 
   async function startGuide() {
     const run = {};
     guide = run;
     setGuideStage("starting", "Loading the Rio walkthrough…");
-    focusGuide("title");
+    focusGuide("guide-title", guideIntro);
     date.value = reviewCase.date;
     updateStates(reviewCase.state);
     delay.value = reviewCase.delay;
@@ -271,9 +288,9 @@
     render();
     put("guide-cutoff-copy", "At the March 6 cutoff, Rio’s delayed report showed " +
       describe(primary.timeline[cutoff].issuedOverdue, primary.cohort.due) +
-      ". That’s what the analyst would have seen before late confirmations arrived.");
+      " before late confirmations arrived.");
     setGuideStage("cutoff");
-    focusGuide("cutoff-title");
+    focusGuide("guide-cutoff-title", spotlights.cutoff);
   }
 
   async function compareGuide() {
@@ -293,9 +310,9 @@
     run.timely = timely;
     put("guide-comparison-copy", "At the same cutoff, the timely run showed " +
       describe(timely.comparison.scenarioIssued, timely.cohort.due) + ", versus " +
-      loaded.comparison.scenarioIssued + " with the delay. The day and orders are the same; only the arrival settings differ.");
+      loaded.comparison.scenarioIssued + " with the delay. Same day, same orders.");
     setGuideStage("comparison");
-    focusGuide("comparison-title");
+    focusGuide("guide-comparison-title", spotlights.comparison);
   }
 
   function finishGuide() {
@@ -309,9 +326,9 @@
       ? "Both runs finish at " + describe(primaryFinal, loaded.cohort.due) + "."
       : "The delayed run finishes at " + primaryFinal + " overdue; the timely run finishes at " + timelyFinal + ".";
     put("guide-complete-copy", finish + " The delayed report still shows " +
-      loaded.comparison.scenarioIssued + " at the original cutoff. New information changes the revised total without rewriting what was known earlier.");
+      loaded.comparison.scenarioIssued + " at the cutoff. The revision doesn’t rewrite the original.");
     setGuideStage("complete");
-    focusGuide("complete-title");
+    focusGuide("guide-complete-title", spotlights.complete);
   }
 
   id("guide-start").addEventListener("click", event => {
@@ -320,7 +337,18 @@
     startGuide();
   });
   id("guide-open").addEventListener("click", startGuide);
-  id("guide-exit").addEventListener("click", () => closeGuide(true));
+  for (const name of ["guide-exit", "guide-exit-cutoff", "guide-exit-comparison"]) {
+    id(name).addEventListener("click", () => closeGuide(true));
+  }
+  document.addEventListener("keydown", event => {
+    if (guide && event.key === "Escape") {
+      event.preventDefault();
+      closeGuide(true);
+    }
+  });
+  document.addEventListener("focusin", event => {
+    if (guide && !spotlights[guide.stage].contains(event.target)) closeGuide();
+  });
   id("guide-done").addEventListener("click", () => closeGuide(true));
   id("guide-compare").addEventListener("click", compareGuide);
   id("guide-finish").addEventListener("click", finishGuide);
