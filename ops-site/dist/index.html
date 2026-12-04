@@ -29,6 +29,14 @@
 <section id="scenario" class="panel lower" aria-labelledby="scenario-title">
 <div class="panel-head"><div><p class="kicker">SCENARIO EXPLORER · SIMULATION</p><h2 id="scenario-title">What if delivery confirmations arrive late?</h2></div><button class="primary" type="button" id="scenario-example">Reset to starting scenario</button></div>
 <p>Choose a destination and date. Delay its delivery confirmations by 6, 12, or 24 hours, and compare the simulated cutoff with the same day after those confirmations are included. Other states and the historical baseline stay fixed.</p>
+<details class="scenario-tour" open>
+<summary>Try it in 60 seconds</summary>
+<ol>
+<li><strong>Start in Rio.</strong> Use “Reset to starting scenario” to return to Rio de Janeiro on Feb 16, 2018, with a 24-hour delay.</li>
+<li><strong>Compare the two views.</strong> With four confirmations delayed past the cutoff, Rio shows 37 overdue orders and ranks first. Once those confirmations are included, it shows 33 and is not flagged.</li>
+<li><strong>Switch to São Paulo.</strong> Keep the date and delay. The count rises from 30 to 32 under the simulation, but São Paulo still is not flagged. Compare all three delays in the chart below.</li>
+</ol>
+</details>
 <div class="toolbar scenario-toolbar"><label>Scenario date<input type="date" id="scenario-date"></label><label>Scenario state<select id="scenario-state"></select></label><label>Confirmation delay<select id="scenario-delay"></select></label></div>
 <p id="scenario-empty" class="insight" hidden></p><p class="sr" id="scenario-status" role="status"></p>
 <div id="scenario-result" class="scenario-result" hidden>
@@ -36,6 +44,10 @@
 <div class="lag-card"><span class="kicker">AS ISSUED UNDER SIMULATION</span><strong id="scenario-issued"></strong><p id="scenario-issued-details"></p><small id="scenario-issued-stage"></small></div>
 <div class="lag-card"><span class="kicker">SAME DAY · CONFIRMATIONS INCLUDED</span><strong id="scenario-revised"></strong><p id="scenario-revised-details"></p><small id="scenario-revised-stage"></small></div>
 </div><p class="muted lag-note" id="scenario-delta"></p><p class="insight lag-note" id="scenario-priority"></p></div>
+<figure class="scenario-compare" id="scenario-compare" hidden>
+<figcaption><h3>How often did the top priority change?</h3><p>Each bar starts at zero. The counts show simulated state-days where the first investigation priority changed.</p></figcaption>
+<ul class="scenario-bars" id="scenario-bars" aria-label="Top priority changes by simulated delay"></ul>
+</figure>
 <h3 class="lag-note">Impact across the held-out replay</h3>
 <div class="scroll"><table><caption class="sr">State-day counterfactual results for selected delay</caption><thead><tr><th scope="col">Outcome at this delay</th><th scope="col">State-day simulations</th></tr></thead><tbody id="scenario-impact"></tbody></table></div>
 <p class="muted">Jan–Aug 2018. Each test delays one state on one day, not an outage across all states. Queue qualification is before notification cooldown. Counts are not real incidents or outage probabilities. The frozen historical replay above is unchanged.</p>

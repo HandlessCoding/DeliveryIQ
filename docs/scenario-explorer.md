@@ -4,6 +4,11 @@ On the Operations Lab page, choose **Scenarios**, then select a date, state and
 a 6-, 12-, or 24-hour delivery-confirmation delay. The historical replay and the
 immutable late-scan example are separate and do not change.
 
+The **Try it in 60 seconds** walkthrough starts with Rio on February 16, 2018,
+then switches to São Paulo for a case where the count changes without a flag.
+The comparison chart shows all three delays at once; the table underneath
+still reflects only the selected delay.
+
 ## Question and findings
 
 If delivery confirmations were received late, how often would the investigation

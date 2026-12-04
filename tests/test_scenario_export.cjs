@@ -48,3 +48,61 @@ test("public example and summary describe computed changes", () => {
     assert.ok(summary.changed_counts <= summary.comparable);
   }
 });
+
+test("walkthrough examples match the exported baseline and delay", () => {
+  const [date, state, hours] = scenarios.example;
+  assert.deepEqual([date, state, hours], ["2018-02-16", "RJ", 24]);
+  const delayIndex = scenarios.hours.indexOf(hours);
+  const rio = scenarios.days[date][state];
+  const saoPaulo = scenarios.days[date].SP;
+  assert.deepEqual([rio[1], rio[1] + rio[8][delayIndex][0], rio[6], rio[8][delayIndex][2]],
+    [33, 37, null, 1]);
+  assert.deepEqual([saoPaulo[1], saoPaulo[1] + saoPaulo[8][delayIndex][0],
+    saoPaulo[6], saoPaulo[8][delayIndex][2]], [30, 32, null, null]);
+});
+
+test("comparison renders all delays once and does not change with selection", () => {
+  class Element {
+    constructor() {
+      this.children = [];
+      this.options = [];
+      this.style = {};
+      this.events = {};
+    }
+    append(...children) { this.children.push(...children); }
+    add(option) { this.options.push(option); }
+    addEventListener(event, listener) { this.events[event] = listener; }
+    replaceChildren() { this.children = []; }
+    setAttribute() {}
+  }
+  const elements = new Map();
+  function getElementById(id) {
+    if (!elements.has(id)) elements.set(id, new Element());
+    return elements.get(id);
+  }
+  const e = getElementById;
+  const sandbox = vm.createContext({
+    window: {DELIVERY_SCENARIOS: scenarios},
+    document: {getElementById, createElement: () => new Element()},
+    Option: class { constructor(textContent, value) { Object.assign(this, {textContent, value}); } },
+  });
+  e("state").value = "RJ";
+  vm.runInContext(fs.readFileSync(path.join(root, "ops-site/dist/scenario.js"), "utf8"), sandbox);
+  assert.equal(e("scenario-compare").hidden, false);
+  const rows = [...e("scenario-bars").children];
+  assert.deepEqual(rows.map(r => [r.children[0].textContent, r.children[2].textContent]),
+    [["6 hours", "21 of 991"], ["12 hours", "28 of 991"], ["24 hours", "33 of 991"]]);
+  const widths = rows.map(r => parseFloat(r.children[1].children[0].style.width));
+  assert.ok(widths[0] < widths[1] && widths[1] < widths[2] && widths[2] === 100);
+  e("scenario-state").value = "SP";
+  e("scenario-delay").value = "6";
+  e("scenario-delay").events.change();
+  assert.equal(e("scenario-state").value, "SP");
+  assert.equal(e("state").value, "RJ");
+  assert.deepEqual(e("scenario-bars").children, rows);
+  assert.equal(rows.length, 3);
+  assert.equal(e("scenario-impact").children.at(-1).children[1].textContent, "21");
+  e("scenario-example").events.click();
+  assert.equal(e("scenario-delay").value, "24");
+  assert.equal(e("scenario-impact").children.at(-1).children[1].textContent, "33");
+});

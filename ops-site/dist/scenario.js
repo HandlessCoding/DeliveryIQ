@@ -24,6 +24,29 @@
   day.min = data.start;
   day.max = data.end;
 
+  function compareDelays() {
+    const summaries = data.hours.map(hours => [hours, data.stats[hours]]);
+    const max = Math.max(1, ...summaries.map(([, summary]) => summary.top_priority_changed));
+    const bars = $("scenario-bars");
+    for (const [hours, summary] of summaries) {
+      const changes = summary.top_priority_changed;
+      const item = document.createElement("li");
+      const label = document.createElement("span");
+      const track = document.createElement("span");
+      const fill = document.createElement("span");
+      const value = document.createElement("span");
+      label.textContent = hours + " hours";
+      track.className = "scenario-bar-track";
+      track.setAttribute("aria-hidden", "true");
+      fill.style.width = (100 * changes / max) + "%";
+      track.append(fill);
+      value.textContent = count.format(changes) + " of " + count.format(summary.comparable);
+      item.append(label, track, value);
+      bars.append(item);
+    }
+    $("scenario-compare").hidden = false;
+  }
+
   function impact() {
     const summary = data.stats[delay.value];
     const lines = $("scenario-impact");
@@ -83,5 +106,6 @@
 
   for (const control of [day, state, delay]) control.addEventListener("change", render);
   $("scenario-example").addEventListener("click", reset);
+  compareDelays();
   reset();
 })();
