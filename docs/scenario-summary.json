@@ -1,0 +1,42 @@
+{
+  "hours": [
+    6,
+    12,
+    24
+  ],
+  "stats": {
+    "6": {
+      "comparable": 991,
+      "changed_counts": 412,
+      "crossed_threshold": 27,
+      "top_priority_changed": 21,
+      "rank_changed": 34
+    },
+    "12": {
+      "comparable": 991,
+      "changed_counts": 523,
+      "crossed_threshold": 37,
+      "top_priority_changed": 28,
+      "rank_changed": 46
+    },
+    "24": {
+      "comparable": 991,
+      "changed_counts": 553,
+      "crossed_threshold": 43,
+      "top_priority_changed": 33,
+      "rank_changed": 53
+    }
+  },
+  "example": [
+    "2018-02-16",
+    "RJ",
+    24
+  ],
+  "start": "2018-01-01",
+  "end": "2018-08-31",
+  "simulated": true,
+  "rule": {
+    "min_excess": 12,
+    "rate_delta": 0.04
+  }
+}
