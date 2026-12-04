@@ -18,3 +18,6 @@
 
 .triage-link{display:inline-block;margin:.2rem 0 .55rem;color:#075b4d;font-weight:720}.triage-link:focus-visible{outline:2px solid #167562;outline-offset:3px}#event-replay,#incidents{scroll-margin-top:1rem}#event-replay .toolbar,#incidents .toolbar{align-items:end}#incident-note{width:100%;min-width:0;padding:.5rem;font:inherit;border:1px solid #9dbbbf;border-radius:.35rem}#incident-analyst{width:100%;min-width:0;font-size:1rem}#incident-detail .workbench{grid-template-columns:repeat(2,minmax(0,1fr))}#incident-detail .workbench form{min-width:0}#incidents ol,#incidents li{overflow-wrap:anywhere}
 @media(max-width:650px){#incident-detail .workbench{grid-template-columns:1fr}#event-replay .toolbar button,#incidents .toolbar button{min-height:2.75rem}}
+
+#replay-sessions{scroll-margin-top:1rem}#replay-session-form input,#replay-session-form select{max-width:100%}#replay-session-comparison{grid-template-columns:repeat(3,minmax(0,1fr))}#replay-session-comparison strong{font-size:clamp(1.05rem,3vw,1.65rem);overflow-wrap:anywhere}#replay-session-status:empty{display:none}
+@media(max-width:540px){#replay-session-comparison{grid-template-columns:1fr}}

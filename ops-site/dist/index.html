@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeliveryIQ Operations Lab</title><meta name="description" content="An operations dashboard replaying historical Olist delivery events, with date-aware alerts and a chronological backtest.">
 <link rel="canonical" href="https://deliveryiq-lemon.vercel.app/"><link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./ops.css">
-<script defer src="./ops-data.js"></script><script defer src="./ops.js"></script><script defer src="./lag-data.js"></script><script defer src="./lag.js"></script><script defer src="./scenario-data.js"></script><script defer src="./case-link.js"></script><script defer src="./decision-brief.js"></script><script defer src="./scenario.js"></script><script defer src="./analyst-data.js"></script><script defer src="./analyst.js"></script><script defer src="./event-replay.js"></script><script defer src="./event-replay-ui.js"></script><script defer src="./incident-workbench.js"></script><script defer src="./incident-workbench-ui.js"></script></head>
+<script defer src="./ops-data.js"></script><script defer src="./ops.js"></script><script defer src="./lag-data.js"></script><script defer src="./lag.js"></script><script defer src="./scenario-data.js"></script><script defer src="./case-link.js"></script><script defer src="./decision-brief.js"></script><script defer src="./scenario.js"></script><script defer src="./analyst-data.js"></script><script defer src="./analyst.js"></script><script defer src="./event-replay.js"></script><script defer src="./event-replay-ui.js"></script><script defer src="./replay-session-ui.js"></script><script defer src="./incident-workbench.js"></script><script defer src="./incident-workbench-ui.js"></script></head>
 <body><a class="skip" href="#replay">Skip to replay</a>
 <header class="mast"><div class="frame mast-inner"><a href="#" class="logo"><img src="./mark.svg" width="36" height="36" alt=""><span>DeliveryIQ <em>Operations Lab</em></span></a><nav aria-label="Dashboard sections"><a href="#replay">Replay</a><a href="#late-scans">Late scans</a><a href="#scenario">Scenarios</a><a href="#evaluation">Backtest</a><a href="#analyst">Analyst lab</a><a href="#event-replay">Event replay</a><a href="#incidents">Incidents</a><a href="#checks">Data checks</a></nav></div></header>
 <main class="frame"><section class="hero"><div><p class="kicker">DELIVERYIQ V2 · PORTFOLIO CASE STUDY</p><h1>A morning in marketplace operations</h1><p>Step through historical order data as a daily replay. See which destinations are falling behind, inspect the evidence, and decide what to investigate first.</p></div><aside><strong>99,441 orders</strong><span>Olist marketplace · Brazil</span><span>Historical replay, not a live feed</span></aside></section>
@@ -92,6 +92,7 @@
   <p>Replay Rio’s late confirmations as a sequence of arrivals. Step through the stream to see the queue before and after new evidence, including what happens when a batch is delivered twice.</p>
   <p class="muted">The historical cohorts are from Olist. The receipt batches, delivery attempts and clock times are simulated. This is not a live feed or a production incident record.</p>
   <p><a href="#replay">Compare with the historical Daily Operations view</a>. These simulated editions do not replace historical notifications.</p>
+  <p><a href="#replay-sessions">Open configurable Replay Sessions</a> to test a different state, date, or arrival pattern.</p>
   <p id="event-unavailable" class="insight" hidden>The replay fixture could not be loaded.</p>
   <div id="event-dashboard" hidden>
     <div class="toolbar scenario-toolbar">
@@ -122,6 +123,57 @@
       <table><caption class="sr">Event delivery attempts in received order</caption><thead><tr><th scope="col">Demo time (UTC)</th><th scope="col">Operating day</th><th scope="col">Status</th><th scope="col">Event</th></tr></thead><tbody id="event-log"></tbody></table>
     </div>
   </div>
+</section>
+
+<section id="replay-sessions" class="panel lower" aria-labelledby="replay-session-title">
+  <p class="kicker">API-BACKED SIMULATION</p>
+  <h2 id="replay-session-title">Replay Sessions</h2>
+  <p>Choose a historical state and day, then compare timely arrivals with a simulated confirmation delay. Duplicate delivery attempts are ignored without changing the issued edition.</p>
+  <form id="replay-session-form" class="toolbar scenario-toolbar">
+    <label>Session operating day<input id="replay-session-date" type="date" required></label>
+    <label>Session destination<select id="replay-session-state" required></select></label>
+    <label>Receipt delay (hours)<input id="replay-session-delay" type="number" min="0" max="24" value="8" required></label>
+    <label>Duplicate batches (%)<input id="replay-session-duplicates" type="number" min="0" max="100" value="50" required></label>
+    <button type="submit" class="primary" id="replay-session-run">Load replay session</button>
+  </form>
+  <p class="muted">The source supplies historical aggregates, not arrival times. Batches, delays and duplicates are simulated. The original historical replay is unchanged.</p>
+  <p id="replay-session-status" role="status"></p>
+  <div id="replay-session-result" hidden>
+    <div class="metrics" id="replay-session-comparison" aria-label="Full-run comparison">
+      <div><span>Issued without delay</span><strong id="replay-session-base">–</strong></div>
+      <div><span>Issued with selected delay</span><strong id="replay-session-issue">–</strong></div>
+      <div><span>Final after arrivals</span><strong id="replay-session-final">–</strong></div>
+    </div>
+    <div class="toolbar scenario-toolbar">
+      <button type="button" id="replay-session-play">Play session</button>
+      <button type="button" id="replay-session-pause">Pause session</button>
+      <button type="button" id="replay-session-step">Next arrival</button>
+      <button type="button" id="replay-session-reset">Restart session</button>
+      <label>Session speed<select id="replay-session-speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+    </div>
+    <p id="replay-session-cursor" role="status"></p>
+    <div class="lag-grid">
+      <div class="lag-card">
+        <span class="kicker">Current state</span><strong id="replay-session-current">–</strong>
+        <p id="replay-session-event"></p><p id="replay-session-clock"></p>
+      </div>
+      <div class="lag-card">
+        <span class="kicker">Original issued edition</span><strong id="replay-session-frozen">–</strong>
+        <p id="replay-session-integrity"></p>
+      </div>
+    </div>
+    <div class="case-share">
+      <button type="button" id="replay-session-share">Share this checkpoint</button>
+      <div id="replay-session-share-box" class="case-share-box" hidden>
+        <label for="replay-session-share-url">Link to this replay step</label>
+        <input id="replay-session-share-url" type="url" readonly spellcheck="false">
+        <button type="button" id="replay-session-copy">Copy checkpoint link</button>
+      </div>
+      <p id="replay-session-share-message" class="case-share-message" role="status"></p>
+      <p class="muted">The URL carries the public inputs, replay version, and position. The service reconstructs the session; it does not store notes or private data.</p>
+    </div>
+  </div>
+  <noscript><p>This simulation requires JavaScript; the historical documentation is still available.</p></noscript>
 </section>
 
 <section id="incidents" class="panel lower" aria-labelledby="incident-title">
