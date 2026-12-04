@@ -5,7 +5,7 @@
 <script defer src="./ops-data.js"></script><script defer src="./ops.js"></script><script defer src="./lag-data.js"></script><script defer src="./lag.js"></script><script defer src="./scenario-data.js"></script><script defer src="./case-link.js"></script><script defer src="./decision-brief.js"></script><script defer src="./scenario.js"></script><script defer src="./analyst-data.js"></script><script defer src="./analyst.js"></script><script defer src="./event-replay.js"></script><script defer src="./event-replay-ui.js"></script><script defer src="./replay-session-ui.js"></script><script defer src="./incident-workbench.js"></script><script defer src="./incident-workbench-ui.js"></script><script defer src="./back-to-top.js"></script></head>
 <body><a class="skip" href="#replay">Skip to replay</a>
 <header class="mast" id="page-top" tabindex="-1"><div class="frame mast-inner"><a href="#" class="logo"><img src="./mark.svg" width="36" height="36" alt=""><span>DeliveryIQ <em>Operations Lab</em></span></a><nav aria-label="Dashboard sections"><a href="#replay">Replay</a><a href="#late-scans">Late scans</a><a href="#scenario">Scenarios</a><a href="#evaluation">Backtest</a><a href="#analyst">Analyst lab</a><a href="#event-replay">Event replay</a><a href="#incidents">Incidents</a><a href="#checks">Data checks</a></nav></div></header>
-<main class="frame"><section class="hero"><div><p class="kicker">DELIVERYIQ V2 · PORTFOLIO CASE STUDY</p><h1>A morning in marketplace operations</h1><p>Step through historical order data as a daily replay. See which destinations are falling behind, inspect the evidence, and decide what to investigate first.</p></div><aside><strong>99,441 orders</strong><span>Olist marketplace · Brazil</span><span>Historical replay, not a live feed</span></aside></section>
+<main class="frame"><section class="hero"><div><p class="kicker">DELIVERYIQ V2 · PORTFOLIO CASE STUDY</p><h1>A morning in marketplace operations</h1><p>Step through historical order data as a daily replay. See which destinations are falling behind, inspect the evidence, and decide what to investigate first.</p><a class="review-start" id="replay-session-guide-start" href="#reviewer-walkthrough">Try the 60-second demo <span aria-hidden="true">↓</span></a></div><aside><strong>99,441 orders</strong><span>Olist marketplace · Brazil</span><span>Historical replay, not a live feed</span></aside></section>
 <section id="replay"><div class="heading"><div><p class="kicker">HISTORICAL REPLAY</p><h2>Daily operations</h2></div><button id="check-alert" class="primary" type="button">Check alert for selection</button></div>
 <div class="toolbar"><button type="button" id="previous">Previous day</button><label>Replay date<input type="date" id="day"></label><button type="button" id="next">Next day</button><label>Inspect destination<select id="state"><option value="">Select a state</option></select></label></div>
 <div id="alert-check" class="alert-check" role="status" aria-atomic="true"></div>
@@ -129,6 +129,15 @@
   <p class="kicker">API-BACKED SIMULATION</p>
   <h2 id="replay-session-title">Replay Sessions</h2>
   <p>Choose a historical state and day, then compare timely arrivals with a simulated confirmation delay. Duplicate delivery attempts are ignored without changing the issued edition.</p>
+  <section id="reviewer-walkthrough" class="review-guide" aria-labelledby="replay-session-guide-title">
+    <h3 id="replay-session-guide-title" tabindex="-1">Reviewer walkthrough</h3>
+    <p>Try one Rio case to see how late confirmations change the report an analyst sees.</p>
+    <div class="toolbar review-actions">
+      <button type="button" id="replay-session-guide-open">Start walkthrough</button>
+      <button type="button" id="replay-session-guide-exit" hidden>Exit walkthrough</button>
+    </div>
+    <p id="replay-session-guide-status" role="status" hidden></p>
+  </section>
   <form id="replay-session-form" class="toolbar scenario-toolbar">
     <label>Session operating day<input id="replay-session-date" type="date" required></label>
     <label>Session destination<select id="replay-session-state" required></select></label>
@@ -139,6 +148,11 @@
   <p class="muted">The source supplies historical aggregates, not arrival times. Batches, delays and duplicates are simulated. The original historical replay is unchanged.</p>
   <p id="replay-session-status" role="status"></p>
   <div id="replay-session-result" hidden>
+    <section class="review-hint" id="replay-session-guide-cutoff" aria-labelledby="replay-session-guide-cutoff-title" hidden>
+      <h3 id="replay-session-guide-cutoff-title" tabindex="-1">1 of 3 · Start at the cutoff</h3>
+      <p id="replay-session-guide-cutoff-copy"></p>
+      <button type="button" class="primary" id="replay-session-guide-compare">Compare with no delay</button>
+    </section>
     <div class="metrics" id="replay-session-comparison" aria-label="Full-run comparison">
       <div><span>Issued without delay</span><strong id="replay-session-base">–</strong></div>
       <div><span>Issued with selected delay</span><strong id="replay-session-issue">–</strong></div>
@@ -182,6 +196,16 @@
       </form>
       <p id="replay-session-alternate-status" role="status"></p>
       <div id="replay-session-alternate-result" hidden>
+        <section class="review-hint" id="replay-session-guide-comparison" aria-labelledby="replay-session-guide-comparison-title" hidden>
+          <h4 id="replay-session-guide-comparison-title" tabindex="-1">2 of 3 · Compare the two runs</h4>
+          <p id="replay-session-guide-comparison-copy"></p>
+          <button type="button" class="primary" id="replay-session-guide-finish">Show the final totals</button>
+        </section>
+        <section class="review-hint" id="replay-session-guide-complete" aria-labelledby="replay-session-guide-complete-title" hidden>
+          <h4 id="replay-session-guide-complete-title" tabindex="-1">3 of 3 · See what changed</h4>
+          <p id="replay-session-guide-complete-copy"></p>
+          <button type="button" id="replay-session-guide-done">Finish walkthrough</button>
+        </section>
         <div class="toolbar" role="group" aria-label="Alternate replay checkpoints">
           <button type="button" id="replay-session-alternate-prev">Previous alternate arrival</button>
           <button type="button" id="replay-session-alternate-next">Next alternate arrival</button>

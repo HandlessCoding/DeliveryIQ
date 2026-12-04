@@ -17,6 +17,9 @@
   let loaded = null, position = 0, timer = null, playing = false, request = null;
   let alternate = null, alternatePosition = 0, alternateRequest = null;
   const alternateResult = id("alternate-result");
+  const reviewCase = {date: "2018-03-06", state: "RJ", delay: 8, duplicates: 50, step: 0};
+  const guideSteps = ["cutoff", "comparison", "complete"];
+  let guide = null;
   const put = (key, value) => { id(key).textContent = value; };
   const describe = (value, due) => value == null ? "Not issued" : value + " of " + due + " overdue";
   const checkpoint = base => {
@@ -182,6 +185,7 @@
       put("status", "Loaded " + label + " · " + json.settings.date + " · " +
         json.settings.delay + "h delay · " + json.settings.duplicates + "% duplicate attempts.");
       render();
+      return json;
     } catch (error) {
       if (request === ctl) put("status", error.message || "Unable to load the replay. Try again.");
     } finally {
@@ -209,6 +213,7 @@
       alternate = json;
       matchPrimaryTime();
       put("alternate-status", "Alternate loaded for the same state and day.");
+      return json;
     } catch (error) {
       if (alternateRequest === ctl) {
         put("alternate-status", (error.message || "Unable to load an alternate replay.") +
@@ -222,8 +227,107 @@
     }
   }
 
+  function focusGuide(target) {
+    const heading = id("guide-" + target);
+    heading.focus({preventScroll: true});
+    heading.scrollIntoView({block: "nearest", behavior: "instant"});
+  }
+
+  function setGuideStage(stage, message = "") {
+    for (const step of guideSteps) id("guide-" + step).hidden = step !== stage;
+    id("guide-status").hidden = !message;
+    put("guide-status", message);
+    id("guide-exit").hidden = !guide;
+    id("guide-open").disabled = stage === "starting";
+    id("guide-open").textContent = guide ? "Restart walkthrough" : "Start walkthrough";
+  }
+
+  function closeGuide(restoreFocus = false) {
+    if (!guide) return;
+    guide = null;
+    setGuideStage(null);
+    if (restoreFocus) focusGuide("title");
+  }
+
+  async function startGuide() {
+    const run = {};
+    guide = run;
+    setGuideStage("starting", "Loading the Rio walkthrough…");
+    focusGuide("title");
+    date.value = reviewCase.date;
+    updateStates(reviewCase.state);
+    delay.value = reviewCase.delay;
+    duplicates.value = reviewCase.duplicates;
+    id("guide-compare").disabled = false;
+    const primary = await load(reviewCase);
+    if (guide !== run) return;
+    const cutoff = primary?.timeline.findIndex(frame => frame.kind === "issue");
+    if (cutoff == null || cutoff < 0) {
+      setGuideStage(null, "The Rio sample could not load. Restart the walkthrough to retry.");
+      return;
+    }
+    run.primary = primary;
+    position = cutoff;
+    render();
+    put("guide-cutoff-copy", "At the March 6 cutoff, Rio’s delayed report showed " +
+      describe(primary.timeline[cutoff].issuedOverdue, primary.cohort.due) +
+      ". That’s what the analyst would have seen before late confirmations arrived.");
+    setGuideStage("cutoff");
+    focusGuide("cutoff-title");
+  }
+
+  async function compareGuide() {
+    if (!guide?.primary || guide.primary !== loaded || alternateRequest) return;
+    const run = guide;
+    id("guide-compare").disabled = true;
+    id("alternate-delay").value = 0;
+    id("alternate-duplicate-rate").value = 0;
+    setGuideStage("cutoff", "Loading the same day with timely confirmations…");
+    const timely = await loadAlternate();
+    if (guide !== run) return;
+    id("guide-compare").disabled = false;
+    if (!timely) {
+      setGuideStage("cutoff", "The timely run could not load. Select Compare with no delay to retry.");
+      return;
+    }
+    run.timely = timely;
+    put("guide-comparison-copy", "At the same cutoff, the timely run showed " +
+      describe(timely.comparison.scenarioIssued, timely.cohort.due) + ", versus " +
+      loaded.comparison.scenarioIssued + " with the delay. The day and orders are the same; only the arrival settings differ.");
+    setGuideStage("comparison");
+    focusGuide("comparison-title");
+  }
+
+  function finishGuide() {
+    if (!guide?.timely || guide.primary !== loaded || guide.timely !== alternate) return;
+    stop();
+    position = loaded.timeline.length - 1;
+    setAlternatePosition(alternate.timeline.length - 1);
+    render();
+    const primaryFinal = loaded.comparison.finalOverdue, timelyFinal = alternate.comparison.finalOverdue;
+    const finish = primaryFinal === timelyFinal
+      ? "Both runs finish at " + describe(primaryFinal, loaded.cohort.due) + "."
+      : "The delayed run finishes at " + primaryFinal + " overdue; the timely run finishes at " + timelyFinal + ".";
+    put("guide-complete-copy", finish + " The delayed report still shows " +
+      loaded.comparison.scenarioIssued + " at the original cutoff. New information changes the revised total without rewriting what was known earlier.");
+    setGuideStage("complete");
+    focusGuide("complete-title");
+  }
+
+  id("guide-start").addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    startGuide();
+  });
+  id("guide-open").addEventListener("click", startGuide);
+  id("guide-exit").addEventListener("click", () => closeGuide(true));
+  id("guide-done").addEventListener("click", () => closeGuide(true));
+  id("guide-compare").addEventListener("click", compareGuide);
+  id("guide-finish").addEventListener("click", finishGuide);
+
   id("alternate-form").addEventListener("submit", event => {
     event.preventDefault();
+    closeGuide();
     loadAlternate();
   });
   id("alternate-prev").addEventListener("click", () => setAlternatePosition(alternatePosition - 1));
@@ -234,10 +338,11 @@
   date.max = dates.at(-1);
   date.value = "2018-03-06";
   updateStates("RJ");
-  date.addEventListener("change", () => { updateStates(state.value); clearRun(); });
-  for (const control of [state, delay, duplicates]) control.addEventListener("input", clearRun);
+  date.addEventListener("change", () => { closeGuide(); updateStates(state.value); clearRun(); });
+  for (const control of [state, delay, duplicates]) control.addEventListener("input", () => { closeGuide(); clearRun(); });
   id("form").addEventListener("submit", event => {
     event.preventDefault();
+    closeGuide();
     load({date:date.value,state:state.value,delay:delay.value,duplicates:duplicates.value,step:0});
   });
   id("play").addEventListener("click", () => {
