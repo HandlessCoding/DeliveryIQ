@@ -9,6 +9,9 @@ shows how a revised day can coexist with an immutable as-issued snapshot.
 scans**. The originally issued snapshot stays visible while the revised copy
 changes. Follow the [SQL runbook](docs/operations-v2.md) to regenerate it.
 
+The [scenario explorer](docs/scenario-explorer.md) tests 6-, 12-, and 24-hour
+receipt delays across the holdout and shows when the investigation queue changes.
+
 A Business Intelligence portfolio project: **Given one investigation slot,
 where should marketplace operations look first to reduce late deliveries?**
 
