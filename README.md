@@ -11,6 +11,8 @@ changes. Follow the [SQL runbook](docs/operations-v2.md) to regenerate it.
 
 The [scenario explorer](docs/scenario-explorer.md) tests 6-, 12-, and 24-hour
 receipt delays across the holdout and shows when the investigation queue changes.
+The [Analyst Lab](docs/analyst-lab.md) compares staffing caps, runs a
+cutoff-based decision challenge, and explains qualification and cooldown.
 
 A Business Intelligence portfolio project: **Given one investigation slot,
 where should marketplace operations look first to reduce late deliveries?**
