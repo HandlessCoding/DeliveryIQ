@@ -93,6 +93,7 @@
     if(!queue.length) row("queue",["No states flagged","—","—","—","View all states to inspect"]);
     for(const r of queue)row("queue",[stateButton(r[0]),num(r[2]),pct(r[2]/r[1]),excess(r[6]),status(r)],r[0]===selected.value);
     detail(current,rows);
+    document.dispatchEvent(new CustomEvent("deliveryiq:replay"));
   }
   $("previous").addEventListener("click",()=>setDate(position-1));
   $("next").addEventListener("click",()=>setDate(position+1));
