@@ -64,6 +64,7 @@
     const r=rows.find(x=>x[0]===selected.value);
     const selectedState=names[selected.value]||selected.value;
     $("history").replaceChildren();
+    $("triage-alert").hidden = !r?.[8];
     $("stage").hidden=!r; $("trend").hidden=!r;
     if(!r){
       put("detail-title",selectedState||"Select a destination");
@@ -101,6 +102,13 @@
   selected.addEventListener("change",()=>{clearAlertCheck();render();});
   all.addEventListener("change",render);
   $("check-alert").addEventListener("click",checkAlert);
+  $("triage-alert").addEventListener("click", event => {
+    const date = dates[position], state = selected.value;
+    if (!data.daily[date].some(row => row[0] === state && row[8])) return;
+    event.preventDefault();
+    window.location.hash = "incidents";
+    document.dispatchEvent(new CustomEvent("deliveryiq:triage", {detail:{date,state}}));
+  });
   for(const [key,label] of [["relative","Adaptive state baseline"],["fixed","Fixed rate threshold"]]){
     const e=data.evaluation[key].holdout;
     row("comparison",[label,e.detected+" / "+e.planted,e.historical_notifications+" ("+e.notifications_per_week+"/week)",
