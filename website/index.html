@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive case study of delivery reliability across 99,441 historical Brazilian marketplace orders.">
+<meta name="theme-color" content="#111c2d">
+<title>DeliveryIQ | Delivery reliability dashboard</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./data.js"></script><script defer src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#explorer">Skip to dashboard</a>
+<header class="top"><div class="shell top-inner">
+<a href="#" class="brand"><img src="./mark.svg" alt="" width="36" height="36">Delivery<span>IQ</span></a>
+<nav aria-label="Sections"><a href="#explorer">Dashboard</a><a href="#case-study">Case study</a><a href="#methodology">Methodology</a></nav>
+</div></header>
+<main class="shell">
+<section class="intro" aria-labelledby="title">
+<p class="eyebrow"><span></span> OPERATIONS INTELLIGENCE</p>
+<h1 id="title">Delivery reliability</h1>
+<p>Where should the operations team investigate late deliveries first? Explore historical Olist orders, then see why the state with the most delays wasn’t my first pick.</p>
+<div class="tags"><span>Olist marketplace</span><span>Brazil · 2016–2018</span><span>Historical dataset</span></div>
+</section>
+<section id="explorer" aria-labelledby="explore-title">
+<div class="section-head"><div><p class="eyebrow">INTERACTIVE DASHBOARD</p><h2 id="explore-title">Explore the orders</h2></div><button type="button" id="reset" class="quiet">Reset filters</button></div>
+<div class="filters">
+<label>Destination state<select id="state"><option value="">All states</option></select></label>
+<label>Purchase month<select id="month"><option value="">All months</option></select></label>
+</div>
+<p id="selection" class="sr-only" aria-live="polite"></p>
+<div class="kpis" aria-label="Selected order metrics">
+<div class="card"><span>Eligible deliveries</span><strong id="eligible">96,470</strong><small>Delivered with valid dates</small></div>
+<div class="card"><span>Late orders</span><strong id="late">6,534</strong><small>After the promised date</small></div>
+<div class="card accent"><span>Late rate</span><strong id="rate">6.77%</strong><small>Of eligible deliveries</small></div>
+<div class="card"><span>Excluded orders</span><strong id="excluded">2,971</strong><small id="excluded-note">Not delivered or dates unusable</small></div>
+</div>
+<noscript><p class="note">Enable JavaScript to use the filters. The case study below is still available.</p></noscript>
+<p id="data-error" class="note" hidden>The interactive data did not load. The case study below is still available.</p>
+<div class="panels">
+<article class="panel"><h3>Late rate over time</h3><p class="sub">By purchase month. Each point uses that month’s eligible deliveries.</p><div id="trend"></div><details><summary>View monthly data</summary><div class="table-wrap"><table id="trend-table"><caption class="sr-only">Monthly late rate and eligible deliveries</caption><thead><tr><th scope="col">Month</th><th scope="col">Eligible</th><th scope="col">Late rate</th></tr></thead><tbody></tbody></table></div></details></article>
+<article class="panel"><div class="rank-head"><div><h3>State ranking</h3><p class="sub">Volume and rate tell different stories.</p></div><label class="rank-label">Rank by<select id="rank"><option value="late">Late orders</option><option value="rate">Late rate</option></select></label></div>
+<div class="table-wrap"><table id="ranking"><caption class="sr-only">Late deliveries by destination state</caption><thead><tr><th scope="col">State</th><th scope="col">Late</th><th scope="col">Rate</th><th scope="col">Eligible</th></tr></thead><tbody></tbody></table></div><button type="button" class="quiet" id="more">Show all states</button></article>
+</div>
+</section>
+<section class="case" id="case-study" aria-labelledby="case-title">
+<div class="case-copy"><p class="eyebrow">THE OPERATIONS DECISION</p><h2 id="case-title">Investigate Rio first.</h2><p>São Paulo had the most late orders (1,820), but its late rate was 4.49%. Rio de Janeiro had 1,495 late orders at 12.11%. The difference was still worth investigating after accounting for purchase month and promised delivery window.</p>
+<div class="case-numbers"><div><strong>1,129</strong><span>Observed late orders</span></div><div><strong>~481</strong><span>Expected at peer rates</span></div></div>
+<p class="case-foot">Rio’s 7,207 matched orders. The gap is descriptive, not a prediction of orders saved.</p></div>
+<aside class="case-aside"><h3>What I’d check next</h3><p>Late Rio orders spent a median <b>30.17 days</b> after carrier handoff versus <b>7.92 days</b> for on-time orders. That points to where to look first, not who caused the delay.</p><p>Pull carrier and route IDs, scan events, and failed delivery attempts. Compare equivalent routes and service levels before recommending a fix.</p><button type="button" id="focus-rio">Explore Rio de Janeiro</button></aside>
+</section>
+<section id="methodology" class="methods" aria-labelledby="method-title"><p class="eyebrow">HOW THE NUMBERS WORK</p><h2 id="method-title">Methodology</h2><div class="method-grid">
+<div><h3>One order, one vote</h3><p>The Python/PostgreSQL pipeline validates customer keys and stages a refresh before replacing the order table. A dashboard snapshot contains aggregate data, not customer or order IDs.</p></div>
+<div><h3>What counts as late?</h3><p>Delivery after the promised calendar date. The denominator is delivered orders with valid dates. Undelivered orders and missing or inconsistent dates are excluded.</p></div>
+<div><h3>What makes peers comparable?</h3><p>Compare the same purchase month and exact promised window, requiring at least 30 Rio orders and 30 peer orders in a group. Weight peer rates by Rio’s volume. Route and service mix remain unmeasured.</p></div>
+</div><p class="source">Source: <a href="https://www.kaggle.com/olistbr/brazilian-ecommerce/home/">Brazilian E-Commerce Public Dataset by Olist</a>. Independent portfolio case study; not affiliated with Amazon or Olist.</p></section>
+</main><footer class="shell">DeliveryIQ <span>Historical data, not a live operations feed.</span></footer>
+</body></html>
