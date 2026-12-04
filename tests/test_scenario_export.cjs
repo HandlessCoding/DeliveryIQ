@@ -106,3 +106,33 @@ test("comparison renders all delays once and does not change with selection", ()
   assert.equal(e("scenario-delay").value, "24");
   assert.equal(e("scenario-impact").children.at(-1).children[1].textContent, "33");
 });
+
+test("case links round-trip a published case without inheriting old query parameters", () => {
+  const sandbox = vm.createContext({window: {}, URL});
+  vm.runInContext(fs.readFileSync(path.join(root, "ops-site/dist/case-link.js"), "utf8"), sandbox);
+  const {parse, build} = sandbox.window.DELIVERY_CASE_LINK;
+  const canonical = "https://deliveryiq-lemon.vercel.app/?ref=old#replay";
+  const selection = ["2018-02-16", "SP", "6"];
+  const href = build(canonical, scenarios, selection);
+  assert.equal(href, "https://deliveryiq-lemon.vercel.app/?date=2018-02-16&state=SP&delay=6#scenario");
+  assert.deepEqual([...parse(href, scenarios).selection], selection);
+  assert.equal(parse(href, scenarios).invalid, false);
+  assert.equal(parse(canonical, scenarios).invalid, false);
+  assert.equal(parse(href.replace("#scenario", "#replay"), scenarios).selection, null);
+  assert.equal(build(canonical, scenarios, ["2018-02-16", "ZZ", "6"]), null);
+
+  const missing = Object.keys(scenarios.days).find(day => !Object.hasOwn(scenarios.days[day], "AC"));
+  assert.ok(missing);
+  for (const raw of [
+    "date=2018-02-16&state=SP",
+    "date=2018-02-16&state=SP&delay=06",
+    "date=2018-02-30&state=SP&delay=6",
+    "date=2018-02-16&state=__proto__&delay=6",
+    "date=2018-02-16&state=SP&delay=6&state=RJ",
+    "date=" + missing + "&state=AC&delay=6",
+  ]) {
+    const result = parse("https://deliveryiq-lemon.vercel.app/?" + raw + "#scenario", scenarios);
+    assert.equal(result.selection, null);
+    assert.equal(result.invalid, true);
+  }
+});

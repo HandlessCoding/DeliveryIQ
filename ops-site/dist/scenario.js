@@ -2,6 +2,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const data = window.DELIVERY_SCENARIOS;
+  const links = window.DELIVERY_CASE_LINK;
   if (!data?.simulated) {
     $("scenario-empty").textContent = "Scenario data could not be loaded.";
     $("scenario-empty").hidden = false;
@@ -9,6 +10,7 @@
   }
 
   const day = $("scenario-date"), state = $("scenario-state"), delay = $("scenario-delay");
+  const share = $("scenario-share"), shareBox = $("scenario-share-box"), shareUrl = $("scenario-share-url");
   const names = new Map([...$("state").options].map(o => [o.value, o.textContent]));
   const stateName = (code) => names.get(code) || code || "No state flagged";
   const states = [...new Set(Object.values(data.days).flatMap(Object.keys))];
@@ -69,8 +71,11 @@
   }
 
   function render() {
+    shareBox.hidden = true;
+    put("scenario-share-message", "");
     impact();
     const detail = data.days[day.value]?.[state.value];
+    share.disabled = !detail || !links;
     $("scenario-result").hidden = !detail;
     $("scenario-empty").hidden = !!detail;
     if (!detail) {
@@ -106,6 +111,35 @@
 
   for (const control of [day, state, delay]) control.addEventListener("change", render);
   $("scenario-example").addEventListener("click", reset);
+  share.addEventListener("click", () => {
+    const base = document.querySelector('link[rel="canonical"]').href;
+    const address = links.build(base, data, [day.value, state.value, delay.value]);
+    if (!address) return;
+    shareUrl.value = address;
+    shareBox.hidden = false;
+    shareUrl.focus();
+    shareUrl.select();
+    put("scenario-share-message", "Link ready to copy.");
+  });
+  $("scenario-copy").addEventListener("click", async () => {
+    const current = shareUrl.value;
+    try {
+      await navigator.clipboard.writeText(current);
+      if (!shareBox.hidden && shareUrl.value === current) put("scenario-share-message", "Link copied.");
+    } catch {
+      if (shareBox.hidden || shareUrl.value !== current) return;
+      shareUrl.focus();
+      shareUrl.select();
+      put("scenario-share-message", "Copy the selected link using your keyboard or browser menu.");
+    }
+  });
   compareDelays();
-  reset();
+  const incoming = links?.parse(window.location.href, data);
+  if (incoming?.selection) {
+    [day.value, state.value, delay.value] = incoming.selection;
+    render();
+  } else {
+    reset();
+    if (incoming?.invalid) put("scenario-share-message", "That case link could not be opened. Showing the starting case.");
+  }
 })();
