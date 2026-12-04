@@ -1,5 +1,5 @@
 # DeliveryIQ
-**[Live Operations Lab](https://deliveryiq-operations-lab-faris.tidysorbet9.chatgpt.site/)** · [Late-scan experiment](docs/late-scans.md) · [Replay and backtest](docs/operations-v2.md) · [Walkthrough script](docs/walkthrough.md).
+**[Live Operations Lab](https://deliveryiq-lemon.vercel.app/)** · [Late-scan experiment](docs/late-scans.md) · [Replay and backtest](docs/operations-v2.md) · [Walkthrough script](docs/walkthrough.md).
 
 V2 squares what happened with what was known at the time. It replays daily
 operating cohorts, compares two alert rules on a chronological holdout, and
@@ -17,7 +17,7 @@ cutoff-based decision challenge, and explains qualification and cooldown.
 A Business Intelligence portfolio project: **Given one investigation slot,
 where should marketplace operations look first to reduce late deliveries?**
 
-Open the [live dashboard](https://deliveryiq-faris.tidysorbet9.chatgpt.site) or start with the [decision memo](docs/decision-memo.md). This is an independent
+Open the [v1 dashboard](https://deliveryiq-faris.tidysorbet9.chatgpt.site) or start with the [decision memo](docs/decision-memo.md). This is an independent
 case study on public historical Olist data, not an Amazon project.
 
 ## Stack and data flow
