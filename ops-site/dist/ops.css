@@ -58,3 +58,23 @@
 #replay-sessions:is([data-walkthrough-stage="comparison"],[data-walkthrough-stage="complete"]) .review-hint{margin-top:0}
 #replay-sessions[data-walkthrough-stage="comparison"] #replay-session-guide-compare-panel tbody tr:not([data-guide-evidence~="comparison"]),
 #replay-sessions[data-walkthrough-stage="complete"] #replay-session-guide-compare-panel tbody tr:not([data-guide-evidence~="complete"]){display:none}
+
+/* Full-site tour: real dashboard controls stay usable above the visual veil. */
+.tour-hero-actions,.site-tour-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem}
+.tour-hero-actions button,.site-tour-menu button,.site-tour-buttons button{min-height:44px}
+.site-tour-menu h2,.site-tour-step h2{font-size:1.2rem;margin:0 0 .4rem;letter-spacing:0}
+.site-tour-menu [tabindex="-1"],.site-tour-step [tabindex="-1"]{scroll-margin-top:3rem}
+.site-tour-chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.5rem;margin-top:.65rem}
+.site-tour-chapters button{text-align:left}
+.site-tour-step{margin:.65rem 0}.site-tour-step p:last-of-type{margin-bottom:0}
+.site-tour-veil{display:none;position:fixed;z-index:7;inset:0;background:rgba(42,49,54,.48);pointer-events:none}
+.site-tour-on .site-tour-veil{display:block}
+.site-tour-on .site-tour-step{position:relative;z-index:11}
+.site-tour-on .site-tour-target{position:relative;z-index:8}
+.site-tour-on .site-tour-target{background-color:#fff;outline:2px solid #167562;outline-offset:2px;border-radius:.45rem}
+.site-tour-on .site-tour-target:focus-within{z-index:9}
+.site-tour-controls{position:fixed;z-index:10;bottom:max(.45rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 1rem);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.25rem .75rem;padding:.45rem .55rem;background:#f5fbf8;border:1px solid #167562;border-radius:.7rem;box-shadow:0 3px 16px #14293335;font-size:.9rem}
+.site-tour-buttons{gap:.3rem;justify-content:center}
+.site-tour-buttons button{padding:.35rem .55rem}
+.site-tour-on{padding-bottom:6.4rem}
+@media(max-width:540px){.site-tour-step{padding:.65rem .75rem}.site-tour-controls{width:max-content}}
