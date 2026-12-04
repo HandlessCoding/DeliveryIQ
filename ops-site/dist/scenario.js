@@ -10,7 +10,11 @@
   }
 
   const day = $("scenario-date"), state = $("scenario-state"), delay = $("scenario-delay");
-  const share = $("scenario-share"), shareBox = $("scenario-share-box"), shareUrl = $("scenario-share-url");
+  const briefApi = window.DELIVERY_DECISION_BRIEF;
+  const briefButton = $("scenario-brief");
+  let currentBrief = null;
+  const selection = () => [day.value, state.value, delay.value];
+  const share = links?.bindShare("scenario", base => links.build(base, data, selection()));
   const names = new Map([...$("state").options].map(o => [o.value, o.textContent]));
   const stateName = (code) => names.get(code) || code || "No state flagged";
   const states = [...new Set(Object.values(data.days).flatMap(Object.keys))];
@@ -71,11 +75,11 @@
   }
 
   function render() {
-    shareBox.hidden = true;
-    put("scenario-share-message", "");
     impact();
     const detail = data.days[day.value]?.[state.value];
-    share.disabled = !detail || !links;
+    share?.clear(!detail);
+    currentBrief = briefApi?.model(data, selection(), stateName) ?? null;
+    briefButton.disabled = !currentBrief || !links;
     $("scenario-result").hidden = !detail;
     $("scenario-empty").hidden = !!detail;
     if (!detail) {
@@ -111,27 +115,18 @@
 
   for (const control of [day, state, delay]) control.addEventListener("change", render);
   $("scenario-example").addEventListener("click", reset);
-  share.addEventListener("click", () => {
-    const base = document.querySelector('link[rel="canonical"]').href;
-    const address = links.build(base, data, [day.value, state.value, delay.value]);
-    if (!address) return;
-    shareUrl.value = address;
-    shareBox.hidden = false;
-    shareUrl.focus();
-    shareUrl.select();
-    put("scenario-share-message", "Link ready to copy.");
-  });
-  $("scenario-copy").addEventListener("click", async () => {
-    const current = shareUrl.value;
-    try {
-      await navigator.clipboard.writeText(current);
-      if (!shareBox.hidden && shareUrl.value === current) put("scenario-share-message", "Link copied.");
-    } catch {
-      if (shareBox.hidden || shareUrl.value !== current) return;
-      shareUrl.focus();
-      shareUrl.select();
-      put("scenario-share-message", "Copy the selected link using your keyboard or browser menu.");
-    }
+  briefButton.addEventListener("click", () => {
+    const address = links?.build(links.canonical(), data, selection());
+    if (!currentBrief || !address) return;
+    const content = briefApi.html(currentBrief, address);
+    const url = URL.createObjectURL(new Blob([content], {type: "text/html;charset=utf-8"}));
+    const download = document.createElement("a");
+    download.href = url;
+    download.download = "deliveryiq-brief-" + [currentBrief.date, currentBrief.state, currentBrief.delay + "h"].join("-") + ".html";
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   });
   compareDelays();
   const incoming = links?.parse(window.location.href, data);
@@ -140,6 +135,6 @@
     render();
   } else {
     reset();
-    if (incoming?.invalid) put("scenario-share-message", "That case link could not be opened. Showing the starting case.");
+    if (incoming?.invalid) share.message("That case link could not be opened. Showing the starting case.");
   }
 })();
