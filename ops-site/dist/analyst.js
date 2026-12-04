@@ -91,6 +91,7 @@
     }) : ["No destination was selected or recommended, so no state outcome is shown."]);
     pick.disabled = reveal.disabled = true;
     $("challenge-answer").hidden = reset.hidden = false;
+    $("challenge-result-title").focus();
   });
   resetChallenge();
 
