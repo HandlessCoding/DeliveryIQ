@@ -5,3 +5,5 @@
 .alert-result{padding:.65rem .8rem;margin:.4rem 0 .75rem;border-radius:.5rem;background:#e4edf0;color:#25434b}.alert-found{background:#dff1e9;color:#0b4e3f;border-left:3px solid #168568}
 
 .lag-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.lag-card{padding:1rem;border:1px solid #c2d8d1;background:#f0f8f4;border-radius:.65rem}.lag-card strong{font-size:1.75rem;display:block;color:#075b4d;line-height:1.2;margin:.35rem 0}.lag-card p{margin:.3rem 0 .5rem}.lag-note{margin:.75rem 0 0}#lag-next-detail{margin:0}@media(max-width:650px){.lag-grid{grid-template-columns:1fr}}
+
+.scenario-toolbar{padding:.7rem;border-radius:.65rem;background:#eef5f5}.scenario-toolbar label{flex:0 1 13rem}.scenario-toolbar input,.scenario-toolbar select{width:100%}.scenario-result small{color:#405c63}.scenario-result .lag-note{margin-bottom:.7rem}#scenario h3.lag-note{margin-top:1.25rem}
