@@ -24,3 +24,10 @@
 
 .back-to-top{position:fixed;z-index:3;right:max(.75rem,env(safe-area-inset-right));bottom:max(.75rem,env(safe-area-inset-bottom));min-height:44px;padding:.5rem .85rem;color:#fff;background:#142933;border-color:#142933;box-shadow:0 3px 12px #14293330}
 .back-to-top:hover:not(:disabled){background:#09695d;border-color:#09695d}
+
+.replay-run-compare{margin-top:1.5rem;padding-top:1rem;border-top:1px solid #ccdade}
+.replay-run-compare table{table-layout:fixed}
+.replay-run-compare caption{text-align:left;font-weight:750;margin-bottom:.35rem}
+.replay-run-compare th,.replay-run-compare td{text-align:start;vertical-align:top;overflow-wrap:anywhere}
+.replay-run-compare th:first-child{width:32%}
+#replay-session-alternate-status:empty{display:none}
