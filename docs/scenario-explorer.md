@@ -12,6 +12,10 @@ still reflects only the selected delay.
 Use **Share this case** to copy a link that restores the current date,
 destination and delay. The link does not change the historical replay
 selection. Invalid or incomplete links show the standard starting case.
+**Download decision brief** saves a self-contained, print-friendly HTML
+handoff for the current case. Open that file offline, or use the browser’s
+Print menu to save it as PDF. It includes the recorded stage counts, queue
+evidence and what the simulation cannot establish.
 
 ## Question and findings
 

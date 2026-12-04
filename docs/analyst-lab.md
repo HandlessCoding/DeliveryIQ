@@ -7,7 +7,9 @@ the original decision history nor the original alert backtest changes.
 
 Both policy thresholds are frozen at their original settings. One dispatched
 notification consumes one investigation slot and starts the existing seven-day
-state cooldown. Each day, sort qualified candidates by unrounded excess
+state cooldown. **Share this comparison** creates a URL that restores both
+the slot limit and case filter without modifying the historical replay.
+Each day, sort qualified candidates by unrounded excess
 over the state's baseline, breaking ties by state code. An alert that did not
 get a slot does not start cooldown and can compete again the next day.
 
