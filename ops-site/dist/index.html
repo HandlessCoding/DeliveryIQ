@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeliveryIQ Operations Lab</title><meta name="description" content="An operations dashboard replaying historical Olist delivery events, with date-aware alerts and a chronological backtest.">
 <link rel="canonical" href="https://deliveryiq-lemon.vercel.app/"><link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./ops.css">
-<script defer src="./ops-data.js"></script><script defer src="./ops.js"></script><script defer src="./lag-data.js"></script><script defer src="./lag.js"></script><script defer src="./scenario-data.js"></script><script defer src="./case-link.js"></script><script defer src="./decision-brief.js"></script><script defer src="./scenario.js"></script><script defer src="./analyst-data.js"></script><script defer src="./analyst.js"></script></head>
+<script defer src="./ops-data.js"></script><script defer src="./ops.js"></script><script defer src="./lag-data.js"></script><script defer src="./lag.js"></script><script defer src="./scenario-data.js"></script><script defer src="./case-link.js"></script><script defer src="./decision-brief.js"></script><script defer src="./scenario.js"></script><script defer src="./analyst-data.js"></script><script defer src="./analyst.js"></script><script defer src="./event-replay.js"></script><script defer src="./event-replay-ui.js"></script><script defer src="./incident-workbench.js"></script><script defer src="./incident-workbench-ui.js"></script></head>
 <body><a class="skip" href="#replay">Skip to replay</a>
-<header class="mast"><div class="frame mast-inner"><a href="#" class="logo"><img src="./mark.svg" width="36" height="36" alt=""><span>DeliveryIQ <em>Operations Lab</em></span></a><nav aria-label="Dashboard sections"><a href="#replay">Replay</a><a href="#late-scans">Late scans</a><a href="#scenario">Scenarios</a><a href="#evaluation">Backtest</a><a href="#analyst">Analyst lab</a><a href="#checks">Data checks</a></nav></div></header>
+<header class="mast"><div class="frame mast-inner"><a href="#" class="logo"><img src="./mark.svg" width="36" height="36" alt=""><span>DeliveryIQ <em>Operations Lab</em></span></a><nav aria-label="Dashboard sections"><a href="#replay">Replay</a><a href="#late-scans">Late scans</a><a href="#scenario">Scenarios</a><a href="#evaluation">Backtest</a><a href="#analyst">Analyst lab</a><a href="#event-replay">Event replay</a><a href="#incidents">Incidents</a><a href="#checks">Data checks</a></nav></div></header>
 <main class="frame"><section class="hero"><div><p class="kicker">DELIVERYIQ V2 · PORTFOLIO CASE STUDY</p><h1>A morning in marketplace operations</h1><p>Step through historical order data as a daily replay. See which destinations are falling behind, inspect the evidence, and decide what to investigate first.</p></div><aside><strong>99,441 orders</strong><span>Olist marketplace · Brazil</span><span>Historical replay, not a live feed</span></aside></section>
 <section id="replay"><div class="heading"><div><p class="kicker">HISTORICAL REPLAY</p><h2>Daily operations</h2></div><button id="check-alert" class="primary" type="button">Check alert for selection</button></div>
 <div class="toolbar"><button type="button" id="previous">Previous day</button><label>Replay date<input type="date" id="day"></label><button type="button" id="next">Next day</button><label>Inspect destination<select id="state"><option value="">Select a state</option></select></label></div>
@@ -14,7 +14,7 @@
 <p id="missing" hidden>Dashboard data could not be loaded.</p>
 <div class="metrics"><div><span>Recently due</span><strong id="due">–</strong></div><div><span>Still overdue</span><strong id="overdue">–</strong></div><div><span>Overdue rate</span><strong id="rate">–</strong></div><div><span>States flagged</span><strong id="flagged">–</strong></div></div>
 <div class="workbench"><article class="panel"><div class="panel-head"><div><h3>Investigation queue</h3><p>Ranked by excess overdue orders against each state’s own baseline.</p></div><label class="check"><input type="checkbox" id="all"> Show all states</label></div><div class="scroll" tabindex="0" role="region" aria-label="Investigation queue table"><table><caption class="sr">State investigation queue for selected date</caption><thead><tr><th scope="col">Destination</th><th scope="col">Overdue</th><th scope="col">Rate</th><th scope="col">Excess</th><th scope="col">Status</th></tr></thead><tbody id="queue"></tbody></table></div></article>
-<article class="panel inspect" aria-labelledby="detail-title"><p class="kicker">INVESTIGATE</p><h3 id="detail-title">Select a destination</h3><p id="detail-summary"></p><div id="stage" class="stage"><div><span>Before handoff</span><strong id="pre">–</strong></div><div><span>After handoff</span><strong id="post">–</strong></div></div><p id="recommendation" class="insight"></p><p id="reference" class="muted"></p><details id="alert-evidence" class="analyst-details"><summary>Why this alert?</summary><p id="evidence-decision"></p><ul id="evidence-checks"></ul><p id="evidence-stage"></p><p class="muted">Counts reflect events recorded by the replay cutoff. Stage differences describe where excess accumulated, not why it happened.</p></details><details id="trend"><summary>View recent daily rates</summary><div class="scroll" tabindex="0" role="region" aria-label="Recent daily rates table"><table><thead><tr><th scope="col">Date</th><th scope="col">Due</th><th scope="col">Overdue rate</th></tr></thead><tbody id="history"></tbody></table></div></details></article></div></section>
+<article class="panel inspect" aria-labelledby="detail-title"><p class="kicker">INVESTIGATE</p><h3 id="detail-title">Select a destination</h3><p id="detail-summary"></p><a id="triage-alert" class="triage-link" href="#incidents" hidden>Triage this alert</a><div id="stage" class="stage"><div><span>Before handoff</span><strong id="pre">–</strong></div><div><span>After handoff</span><strong id="post">–</strong></div></div><p id="recommendation" class="insight"></p><p id="reference" class="muted"></p><details id="alert-evidence" class="analyst-details"><summary>Why this alert?</summary><p id="evidence-decision"></p><ul id="evidence-checks"></ul><p id="evidence-stage"></p><p class="muted">Counts reflect events recorded by the replay cutoff. Stage differences describe where excess accumulated, not why it happened.</p></details><details id="trend"><summary>View recent daily rates</summary><div class="scroll" tabindex="0" role="region" aria-label="Recent daily rates table"><table><thead><tr><th scope="col">Date</th><th scope="col">Due</th><th scope="col">Overdue rate</th></tr></thead><tbody id="history"></tbody></table></div></details></article></div></section>
 <section id="late-scans" class="panel lower" aria-labelledby="lag-title">
 <div class="panel-head"><div><p class="kicker">LATE SCAN LAB · SIMULATED ARRIVAL TIMES</p><h2 id="lag-title">Revise yesterday without rewriting it</h2></div><button class="primary" type="button" id="lag-toggle" aria-pressed="false">Reveal late scans</button></div>
 <p>Some delivery confirmations occurred before the close of business but were not received until the following day. Compare what the analyst saw at the original cutoff with what the same day looks like once those confirmations arrive.</p>
@@ -86,5 +86,87 @@
 <div id="challenge-answer" class="insight lag-note" hidden><h3 id="challenge-result-title" tabindex="-1">Decision and later evidence</h3><p id="challenge-comparison"></p><ul id="challenge-later"></ul><p class="muted">Later outcomes are context, not a grade, a diagnosis, or proof that investigating would have changed anything.</p></div>
 </section>
 </div>
+<section class="panel lower" id="event-replay" aria-labelledby="event-replay-title">
+  <p class="kicker">HISTORICAL AGGREGATES · SIMULATED ARRIVALS</p>
+  <h2 id="event-replay-title">Delivery Event Replay</h2>
+  <p>Replay Rio’s late confirmations as a sequence of arrivals. Step through the stream to see the queue before and after new evidence, including what happens when a batch is delivered twice.</p>
+  <p class="muted">The historical cohorts are from Olist. The receipt batches, delivery attempts and clock times are simulated. This is not a live feed or a production incident record.</p>
+  <p><a href="#replay">Compare with the historical Daily Operations view</a>. These simulated editions do not replace historical notifications.</p>
+  <p id="event-unavailable" class="insight" hidden>The replay fixture could not be loaded.</p>
+  <div id="event-dashboard" hidden>
+    <div class="toolbar scenario-toolbar">
+      <button type="button" class="primary" id="event-play">Play events</button>
+      <button type="button" id="event-pause" disabled>Pause events</button>
+      <button type="button" id="event-step">Step one event</button>
+      <button type="button" id="event-reset">Reset event replay</button>
+      <label>Playback speed<select id="event-speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <label>Inspect replay cohort<select id="event-day"></select></label>
+    </div>
+    <p id="event-progress" role="status"></p>
+    <div class="metrics">
+      <div><span>Accepted events</span><strong id="event-accepted">0</strong></div>
+      <div><span>Late confirmations</span><strong id="event-late">0</strong></div>
+      <div><span>Duplicate attempts</span><strong id="event-duplicates">0</strong></div>
+    </div>
+    <div class="lag-grid">
+      <div class="lag-card"><span class="kicker">Current evidence</span><strong id="event-evidence">Waiting for cohort</strong><p id="event-evidence-meta"></p><p id="event-queue"></p></div>
+      <div class="lag-card"><span class="kicker">Original issued edition</span><strong id="event-frozen">Not yet issued</strong><p id="event-frozen-meta"></p></div>
+    </div>
+    <h3 class="lag-note">Published editions</h3>
+    <p class="muted">The first issued edition never changes. Each revision copies the latest evidence into a new edition. Queue positions are before notification cooldown.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Published replay editions table">
+      <table><caption class="sr">Published replay editions for the selected cohort</caption><thead><tr><th scope="col">Edition</th><th scope="col">Type</th><th scope="col">Recorded at (demo UTC)</th><th scope="col">Rio overdue</th><th scope="col">First priority</th></tr></thead><tbody id="event-editions"></tbody></table>
+    </div>
+    <h3 class="lag-note">Arrival log</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Replay arrival log table">
+      <table><caption class="sr">Event delivery attempts in received order</caption><thead><tr><th scope="col">Demo time (UTC)</th><th scope="col">Operating day</th><th scope="col">Status</th><th scope="col">Event</th></tr></thead><tbody id="event-log"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="incidents" class="panel lower" aria-labelledby="incident-title">
+  <p class="kicker">INCIDENT WORKBENCH · LOCAL PRACTICE</p>
+  <h2 id="incident-title">Triage a historical alert</h2>
+  <p>Choose an alert actually issued by the historical replay, claim it, and record how you would handle it. Your decisions do not change the dashboard or notify anyone.</p>
+  <p id="incident-storage-description" class="muted">Practice notes stay in this browser on this site. There is no sign-in, shared queue, or server backup. Use a practice alias and avoid entering private information.</p>
+  <p id="incident-storage" class="insight" role="status" hidden></p>
+  <div class="toolbar scenario-toolbar">
+    <label>Alert case <select id="incident-case"></select></label>
+  </div>
+  <div id="incident-detail" hidden>
+    <h3 id="incident-case-title"></h3>
+    <p id="incident-evidence"></p>
+    <p id="incident-stage" class="muted"></p>
+    <p id="incident-case-status" tabindex="-1" class="insight"></p>
+    <div class="workbench">
+      <form id="incident-assignment" class="analyst-details">
+        <h4>Assignment</h4>
+        <div class="toolbar scenario-toolbar">
+          <label>Analyst alias <input id="incident-analyst" maxlength="40" required autocomplete="off"></label>
+          <button class="primary" type="submit" id="incident-claim">Claim alert</button>
+        </div>
+      </form>
+      <form id="incident-resolution" class="analyst-details" hidden>
+        <h4>Decision</h4>
+        <div class="toolbar scenario-toolbar">
+          <label>Disposition <select id="incident-disposition" required>
+            <option value="">Choose a decision</option>
+            <option value="investigate">Investigate</option>
+            <option value="monitor">Monitor</option>
+            <option value="dismiss">Dismiss</option>
+          </select></label>
+        </div>
+        <p><label for="incident-note">Decision note (required, up to 500 characters)</label><br>
+        <textarea id="incident-note" maxlength="500" rows="3" required></textarea></p>
+        <button class="primary" type="submit">Record decision</button>
+      </form>
+    </div>
+    <p id="incident-feedback" role="status"></p>
+    <h4>Activity history</h4>
+    <p class="muted">Entries are listed oldest first and cannot be edited here.</p>
+    <ol id="incident-history"></ol>
+  </div>
+</section>
+
 <section id="checks" class="panel lower"><p class="kicker">PIPELINE QUALITY</p><h2>Bad inputs don’t overwrite good data</h2><p>Two repeat imports of the same source reproduced the same result. A deliberately duplicated order was then rejected. The published aggregate stayed unchanged.</p><button id="check-toggle" type="button" aria-expanded="false" aria-controls="audit">Show recorded refresh evidence</button><div id="audit" hidden><div id="audit-metrics" class="audit"></div><p class="muted">These are recorded verification results. This button does not alter any data.</p></div></section>
 <section class="method"><h2>Method and limits</h2><p>Reconstructs an event-time view from purchase, delivery and handoff timestamps; the source does not provide the actual ingestion times or cancellation event timestamps. A final cancellation label is never used to rewrite an earlier day. Some orders counted as overdue may therefore have been canceled. Stage evidence describes what the source records, not why an order was late. Baselines pool the same weekday across four prior, nonoverlapping seven-day windows.</p><p>Historical, noncommercial case study. Source: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Brazilian E-Commerce Public Dataset by Olist</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0 data attribution</a> · <a href="https://deliveryiq-faris.tidysorbet9.chatgpt.site/">DeliveryIQ v1</a>.</p></section></main><footer class="frame">DeliveryIQ · Independent portfolio project</footer></body></html>

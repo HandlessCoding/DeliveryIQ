@@ -13,6 +13,10 @@ The [scenario explorer](docs/scenario-explorer.md) tests 6-, 12-, and 24-hour
 receipt delays across the holdout and shows when the investigation queue changes.
 The [Analyst Lab](docs/analyst-lab.md) compares staffing caps, runs a
 cutoff-based decision challenge, and explains qualification and cooldown.
+[Event Replay](docs/event-replay.md) simulates the arrival of aggregate
+events, including late confirmations and duplicates. The
+[Incident Workbench](docs/incident-workbench.md) lets visitors triage an
+issued historical alert with a browser-local decision history.
 
 A Business Intelligence portfolio project: **Given one investigation slot,
 where should marketplace operations look first to reduce late deliveries?**
