@@ -32,6 +32,7 @@ jobs:
           --health-retries 15
     env:
       DELIVERYIQ_TEST_DSN: postgresql://deliveryiq:ci-only@127.0.0.1:5432/deliveryiq_test
+      DELIVERYIQ_QUEUE_TEST_DSN: postgresql://deliveryiq:ci-only@127.0.0.1:5432/deliveryiq_test
     steps:
       - uses: actions/checkout@v6
         with:

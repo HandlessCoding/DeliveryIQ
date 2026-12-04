@@ -15,6 +15,8 @@
     issue: "Original edition issued and frozen.", revision: "A new edition was recorded without replacing the original."
   };
   let loaded = null, position = 0, timer = null, playing = false, request = null;
+  let alternate = null, alternatePosition = 0, alternateRequest = null;
+  const alternateResult = id("alternate-result");
   const put = (key, value) => { id(key).textContent = value; };
   const describe = (value, due) => value == null ? "Not issued" : value + " of " + due + " overdue";
   const checkpoint = base => {
@@ -45,6 +47,54 @@
     playing = false;
   }
 
+  function stepLabel(run, step) {
+    const last = run.timeline.length - 1;
+    return "Step " + step + " of " + last + (step === last ? " · Complete" : "");
+  }
+
+  function describeEvent(frame) {
+    return (kindText[frame.kind] || "Replay event processed.") +
+      (frame.confirmationCount ? " Confirmations in batch: " + frame.confirmationCount + "." : "");
+  }
+
+  function renderCompare() {
+    alternateResult.hidden = !alternate;
+    if (!alternate) return;
+    for (const [column, run, step] of [["primary", loaded, position], ["alternate", alternate, alternatePosition]]) {
+      const frame = run.timeline[step], due = run.cohort.due;
+      const values = {
+        settings: run.settings.delay + "h delay · " + run.settings.duplicates + "% duplicate batches",
+        checkpoint: stepLabel(run, step),
+        time: frame.receivedAt ? frame.receivedAt.replace("T", " ").slice(0, 19) : "Before first arrival",
+        event: describeEvent(frame),
+        current: frame.currentOverdue == null ? "Waiting for cohort" : describe(frame.currentOverdue, due),
+        issued: describe(frame.issuedOverdue, due),
+        revised: frame.revisionOverdue == null ? "No revision yet" : describe(frame.revisionOverdue, due),
+        duplicates: frame.duplicateAttempts,
+        late: frame.lateConfirmations,
+        "full-issue": describe(run.comparison.scenarioIssued, due),
+        final: describe(run.comparison.finalOverdue, due),
+      };
+      for (const [key, value] of Object.entries(values)) put(column + "-" + key, value);
+    }
+    id("alternate-prev").disabled = alternatePosition === 0;
+    id("alternate-next").disabled = alternatePosition === alternate.timeline.length - 1;
+  }
+
+  function setAlternatePosition(next) {
+    if (!alternate) return;
+    alternatePosition = Math.max(0, Math.min(next, alternate.timeline.length - 1));
+    put("alternate-cursor", "Alternate " + stepLabel(alternate, alternatePosition));
+    renderCompare();
+  }
+
+  function matchPrimaryTime() {
+    if (!loaded || !alternate) return;
+    const time = loaded.timeline[position].receivedAt;
+    const matched = time ? alternate.timeline.findLastIndex(frame => frame.receivedAt && frame.receivedAt <= time) : 0;
+    setAlternatePosition(Math.max(0, matched));
+  }
+
   function render() {
     result.hidden = !loaded;
     if (!loaded) return;
@@ -53,10 +103,9 @@
     put("base", describe(loaded.comparison.baselineIssued, due));
     put("issue", describe(loaded.comparison.scenarioIssued, due));
     put("final", describe(loaded.comparison.finalOverdue, due));
-    put("cursor", "Step " + position + " of " + (loaded.timeline.length - 1) + (last ? " · Complete" : ""));
+    put("cursor", stepLabel(loaded, position));
     put("current", frame.currentOverdue == null ? "Waiting for cohort" : describe(frame.currentOverdue, due));
-    put("event", (kindText[frame.kind] || "Replay event processed.") +
-      (frame.confirmationCount ? " Confirmations in batch: " + frame.confirmationCount + "." : ""));
+    put("event", describeEvent(frame));
     put("clock", [frame.eventAt && "Event: " + frame.eventAt, frame.receivedAt && "Received: " + frame.receivedAt]
       .filter(Boolean).join(" · "));
     put("frozen", describe(frame.issuedOverdue, due));
@@ -66,6 +115,7 @@
     id("pause").disabled = !playing;
     id("step").disabled = playing || last;
     share.clear(playing);
+    renderCompare();
   }
 
   function advance() {
@@ -83,11 +133,35 @@
   function clearRun() {
     request?.abort();
     request = null;
+    alternateRequest?.abort();
+    alternateRequest = null;
+    alternate = null;
+    alternateResult.hidden = true;
+    id("alternate-load").disabled = false;
+    put("alternate-status", "");
+    put("alternate-cursor", "");
     stop();
     loaded = null;
     result.hidden = true;
     id("run").disabled = false;
     put("status", "");
+  }
+
+  async function fetchSchedule(query, signal) {
+    const params = new URLSearchParams();
+    for (const key of keys) params.set(key, query[key]);
+    const reply = await fetch("/api/replay?" + params.toString(), {
+      headers: {"Accept":"application/json"}, signal,
+    });
+    if (!reply.headers.get("content-type")?.includes("application/json")) {
+      throw Error("The Replay Sessions API is unavailable here. The fixed demo above still works.");
+    }
+    const json = await reply.json();
+    if (!reply.ok) throw Error(json.error?.message || "Could not load the replay schedule.");
+    if (!Array.isArray(json.timeline) || !json.cohort || !json.comparison ||
+        typeof json.version !== "string" || !Number.isInteger(json.settings?.step) ||
+        !json.timeline[json.settings.step]) throw Error("The API returned an incomplete schedule.");
+    return json;
   }
 
   async function load(query, expectedVersion) {
@@ -97,19 +171,7 @@
     id("run").disabled = true;
     put("status", "Loading the replay schedule…");
     try {
-      const params = new URLSearchParams();
-      for (const key of keys) params.set(key, query[key]);
-      const reply = await fetch("/api/replay?" + params.toString(), {
-        headers: {"Accept":"application/json"}, signal: ctl.signal,
-      });
-      if (!reply.headers.get("content-type")?.includes("application/json")) {
-        throw Error("The Replay Sessions API is unavailable here. The fixed demo above still works.");
-      }
-      const json = await reply.json();
-      if (!reply.ok) throw Error(json.error?.message || "Could not load the replay schedule.");
-      if (!Array.isArray(json.timeline) || !json.cohort || !json.comparison ||
-          typeof json.version !== "string" || !Number.isInteger(json.settings?.step) ||
-          !json.timeline[json.settings.step]) throw Error("The API returned an incomplete schedule.");
+      const json = await fetchSchedule(query, ctl.signal);
       if (request !== ctl) return;
       if (expectedVersion && expectedVersion !== json.version) {
         throw Error("This checkpoint was made with a different replay version. Load a new session to continue.");
@@ -126,6 +188,47 @@
       if (request === ctl) { request = null; id("run").disabled = false; }
     }
   }
+
+  async function loadAlternate() {
+    if (!loaded || alternateRequest) return;
+    const primary = loaded;
+    const ctl = new AbortController();
+    alternateRequest = ctl;
+    id("alternate-load").disabled = true;
+    put("alternate-status", "Loading the alternate replay schedule…");
+    try {
+      const query = {date: primary.settings.date, state: primary.settings.state,
+        delay: id("alternate-delay").value, duplicates: id("alternate-duplicate-rate").value, step: 0};
+      const json = await fetchSchedule(query, ctl.signal);
+      if (alternateRequest !== ctl || loaded !== primary) return;
+      if (json.version !== primary.version || json.sourceFingerprint !== primary.sourceFingerprint ||
+          json.settings.date !== primary.settings.date || json.settings.state !== primary.settings.state ||
+          json.cohort.due !== primary.cohort.due) {
+        throw Error("The alternate run has different cohort data or a different version. Reload the primary run to compare.");
+      }
+      alternate = json;
+      matchPrimaryTime();
+      put("alternate-status", "Alternate loaded for the same state and day.");
+    } catch (error) {
+      if (alternateRequest === ctl) {
+        put("alternate-status", (error.message || "Unable to load an alternate replay.") +
+          (alternate ? " The previous alternate is still shown." : ""));
+      }
+    } finally {
+      if (alternateRequest === ctl) {
+        alternateRequest = null;
+        id("alternate-load").disabled = false;
+      }
+    }
+  }
+
+  id("alternate-form").addEventListener("submit", event => {
+    event.preventDefault();
+    loadAlternate();
+  });
+  id("alternate-prev").addEventListener("click", () => setAlternatePosition(alternatePosition - 1));
+  id("alternate-next").addEventListener("click", () => setAlternatePosition(alternatePosition + 1));
+  id("alternate-match").addEventListener("click", matchPrimaryTime);
 
   date.min = dates[0];
   date.max = dates.at(-1);

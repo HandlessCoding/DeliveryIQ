@@ -35,3 +35,19 @@ return 404. Methods other than GET return 405. Test locally with
 The browser-local Incident Workbench remains private to its browser. See the
 [shared queue proposal](shared-incident-queue.md) for ownership and roles;
 that service has not been provisioned.
+
+## Compare two runs
+
+After loading or resuming a primary run, use **Compare two replay runs** to
+load another delay and duplicate rate for the same operating day and state.
+The alternate opens at the latest checkpoint received at or before the
+primary checkpoint time (including any events at the same timestamp). Then
+step either run independently, or use **Match primary time** to realign the
+alternate. The table distinguishes checkpoint evidence from full-run issue
+and final totals, which stay visible even before those events are replayed.
+
+Loading or stepping the alternate does not reset the primary or change its
+share link. A checkpoint link still opens only the primary run. Changing the
+primary run clears the alternate; an alternate request that fails leaves both
+the primary and any previously loaded alternate intact. Both schedules use
+the same fixture version and the existing replay endpoint.

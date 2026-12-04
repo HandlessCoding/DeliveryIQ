@@ -172,6 +172,42 @@
       <p id="replay-session-share-message" class="case-share-message" role="status"></p>
       <p class="muted">The URL carries the public inputs, replay version, and position. The service reconstructs the session; it does not store notes or private data.</p>
     </div>
+    <section class="replay-run-compare" aria-labelledby="replay-session-compare-title">
+      <h3 id="replay-session-compare-title">Compare two replay runs</h3>
+      <p>Try another delay or duplicate rate for the same state and day. The primary run, its position and its share link stay unchanged.</p>
+      <form id="replay-session-alternate-form" class="toolbar scenario-toolbar">
+        <label>Alternate delay (hours)<input id="replay-session-alternate-delay" type="number" min="0" max="24" value="0" required></label>
+        <label>Alternate duplicate batches (%)<input id="replay-session-alternate-duplicate-rate" type="number" min="0" max="100" value="0" required></label>
+        <button type="submit" id="replay-session-alternate-load">Load alternate run</button>
+      </form>
+      <p id="replay-session-alternate-status" role="status"></p>
+      <div id="replay-session-alternate-result" hidden>
+        <div class="toolbar" role="group" aria-label="Alternate replay checkpoints">
+          <button type="button" id="replay-session-alternate-prev">Previous alternate arrival</button>
+          <button type="button" id="replay-session-alternate-next">Next alternate arrival</button>
+          <button type="button" id="replay-session-alternate-match" aria-describedby="replay-session-alternate-help">Match primary time</button>
+        </div>
+        <p class="muted" id="replay-session-alternate-help">The alternate opens at the latest arrival at or before the primary checkpoint time. You can then step it independently. Shared links include only the primary run.</p>
+        <p id="replay-session-alternate-cursor" role="status"></p>
+        <table>
+          <caption>Primary and alternate run checkpoints</caption>
+          <thead><tr><th scope="col">Evidence</th><th scope="col">Primary run</th><th scope="col">Alternate run</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Settings</th><td id="replay-session-primary-settings"></td><td id="replay-session-alternate-settings"></td></tr>
+            <tr><th scope="row">Checkpoint</th><td id="replay-session-primary-checkpoint"></td><td id="replay-session-alternate-checkpoint"></td></tr>
+            <tr><th scope="row">Received at (UTC)</th><td id="replay-session-primary-time"></td><td id="replay-session-alternate-time"></td></tr>
+            <tr><th scope="row">Event</th><td id="replay-session-primary-event"></td><td id="replay-session-alternate-event"></td></tr>
+            <tr><th scope="row">Current overdue</th><td id="replay-session-primary-current"></td><td id="replay-session-alternate-current"></td></tr>
+            <tr><th scope="row">Original issued overdue</th><td id="replay-session-primary-issued"></td><td id="replay-session-alternate-issued"></td></tr>
+            <tr><th scope="row">Latest revised overdue</th><td id="replay-session-primary-revised"></td><td id="replay-session-alternate-revised"></td></tr>
+            <tr><th scope="row">Duplicates ignored</th><td id="replay-session-primary-duplicates"></td><td id="replay-session-alternate-duplicates"></td></tr>
+            <tr><th scope="row">Late confirmations applied</th><td id="replay-session-primary-late"></td><td id="replay-session-alternate-late"></td></tr>
+            <tr><th scope="row">Overdue at issue (full run)</th><td id="replay-session-primary-full-issue"></td><td id="replay-session-alternate-full-issue"></td></tr>
+            <tr><th scope="row">Final overdue (full run)</th><td id="replay-session-primary-final"></td><td id="replay-session-alternate-final"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
   <noscript><p>This simulation requires JavaScript; the historical documentation is still available.</p></noscript>
 </section>

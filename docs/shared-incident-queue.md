@@ -1,7 +1,8 @@
 # Shared Incident Queue: proposed v1
 
-**Design only.** No accounts, infrastructure, costs, or new data collection are
-authorized by this document.
+**Hosting design only.** The [local PostgreSQL prototype](local-incident-queue.md)
+uses synthetic records and has no public route. No accounts, infrastructure,
+costs, or new data collection are authorized by this document.
 
 ## Goal and boundaries
 
@@ -85,13 +86,29 @@ a transfer racing a decision also has exactly one winner. Order activity by
 version and display server time in UTC.
 
 The application cannot edit or delete activity through ordinary actions, but
-this is scoped operational history, not a tamper-proof compliance log. Warn
-users not to enter customer details, secrets, or other private information.
-Before activation agree on note visibility (the matrix is a proposal),
-retention windows for notes/history/request keys and backups, who can export
-and what export includes, and how authorized deletions, redactions, and
-workspace closure affect the audit trail and backups. Do not expose a general
-export or delete endpoint until those policies are settled.
+this is scoped operational history, not a tamper-proof compliance log.
+
+## Proposed pilot note policy
+
+These are **review defaults, not enabled settings**. The local prototype uses
+synthetic records. Do not provision storage, import practice notes, or accept
+real notes until the owner approves this policy and staging verifies it.
+
+| Decision | Proposed pilot default |
+| --- | --- |
+| Read note text | Active Analysts and Managers in the owning workspace may read it from a case detail page. Viewers may see the disposition and activity metadata, not note text. Revocation takes effect on the next request. No note text in queue lists, public links, logs, or telemetry. |
+| Export | No raw-note export in v1, including for Managers. If a later workflow needs an export, start with a Manager-only, workspace-scoped metadata CSV: case reference, status, disposition, and timestamps. Omit note text, account identifiers, names, and email addresses. Log who exported it; do not implement the export in the prototype. |
+| Keep note text | Retain for **30 days from resolution**. After deletion, show an expired/redacted state to eligible readers without retaining an excerpt. |
+| Keep non-note records | Retain activity metadata for **90 days after case resolution**. Keep idempotency receipts **7 days from the request**, and never store a note body in a receipt. Open case history remains available while the case is active. |
+| Redaction and closure | No self-service delete or hard delete endpoint. An authorized operator can remove a note under an approved request and record the case reference, reason category, and time without repeating the content. Closing a workspace immediately cuts off participant access; purge its note text within 30 days, and its remaining non-note records within 90 days. Apply an earlier existing deadline where it falls first. |
+| Backups and restores | Proposed backup rotation is **at most 30 days**. A restore stays isolated until expired and redacted notes are removed again. Do not promise immediate erasure from backups. Confirm the hosting provider can support this window before choosing it. |
+
+Warn users not to enter customer details, secrets, or other private
+information. At staging, use a controllable clock and synthetic notes to
+exercise expiry, membership revocation, an authorized redaction, and backup
+restore. Verify that note text is absent from list responses, idempotent
+retries, logs, links, and any future export. Test a viewer and a revoked user
+directly, not just by hiding controls in the UI.
 
 ## Options and activation
 
