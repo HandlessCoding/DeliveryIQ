@@ -25,8 +25,9 @@ result. The server does not persist replay state or store incident notes.
 Select **Try the 60-second demo** from the homepage, or **Start walkthrough**
 in Replay Sessions. The inline guide starts Rio on March 6, 2018 at the
 cutoff, compares a zero-delay run for the same date, then reveals both final
-counts. The existing replay controls stay available. Exit or finish to hide
-the hints and keep the comparison open. Opening an existing checkpoint does
+counts. Each step spotlights its evidence and dims the rest of the page.
+Exit, press Escape, or move focus to a manual control to restore the full
+view. Finishing leaves the comparison open. Opening an existing checkpoint does
 not start the walkthrough. The guide itself is not stored in a link or sent
 to a server; the existing share button still links to the primary checkpoint.
 
