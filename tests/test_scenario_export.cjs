@@ -136,3 +136,49 @@ test("case links round-trip a published case without inheriting old query parame
     assert.equal(result.invalid, true);
   }
 });
+
+test("policy URLs preserve both settings without overriding the scenario", () => {
+  const sandbox = vm.createContext({window: {}, URL});
+  for (const f of ["case-link.js", "analyst-data.js"]) {
+    vm.runInContext(fs.readFileSync(path.join(root, "ops-site/dist", f), "utf8"), sandbox);
+  }
+  const {parse, parsePolicy, buildPolicy} = sandbox.window.DELIVERY_CASE_LINK;
+  const data = sandbox.window.DELIVERY_ANALYST;
+  const href = buildPolicy("https://deliveryiq-lemon.vercel.app/?date=2018-02-16&state=SP&delay=6#scenario",
+    data, ["2", "relative"]);
+  assert.equal(href, "https://deliveryiq-lemon.vercel.app/?slots=2&outcome=relative#policy-lab");
+  assert.deepEqual([...parsePolicy(href, data).selection], ["2", "relative"]);
+  assert.equal(parse(href, scenarios).selection, null);
+  assert.equal(parsePolicy(href.replace("#policy-lab", "#scenario"), data).selection, null);
+  for (const query of ["slots=2", "slots=5&outcome=all", "slots=all&outcome=unknown",
+    "slots=1&slots=2&outcome=all", "slots=__proto__&outcome=all"]) {
+    assert.equal(parsePolicy("https://deliveryiq-lemon.vercel.app/?" + query + "#policy-lab", data).invalid, true);
+  }
+  assert.equal(buildPolicy("https://deliveryiq-lemon.vercel.app/", data, ["5", "all"]), null);
+});
+
+test("the brief preserves scenario evidence, distinguishes missing cases and escapes document fields", () => {
+  const sandbox = vm.createContext({window: {}});
+  vm.runInContext(fs.readFileSync(path.join(root, "ops-site/dist/decision-brief.js"), "utf8"), sandbox);
+  const {model, html} = sandbox.window.DELIVERY_DECISION_BRIEF;
+  const name = state => state === "RJ" ? "Rio de Janeiro" : "São Paulo";
+  const rio = model(scenarios, ["2018-02-16", "RJ", "24"], name);
+  assert.deepEqual([...rio.counts], [37, 33]);
+  assert.deepEqual([...rio.ranks], ["#1 in queue", "Not flagged"]);
+  assert.deepEqual([...rio.stages[0]], [1, 36]);
+  assert.deepEqual([...rio.stages[1]], [1, 32]);
+  assert.equal(rio.hidden, 4);
+  assert.equal(rio.top[1], "None");
+  assert.equal(model(scenarios, ["2018-02-16", "RJ", "06"], name), null);
+  assert.equal(model(scenarios, ["2018-02-16", "__proto__", "24"], name), null);
+  const saoPaulo = model(scenarios, ["2018-02-16", "SP", "6"], name);
+  assert.deepEqual([...saoPaulo.counts], [32, 30]);
+
+  const report = html({...rio, stateName:"<em>Rio</em>"},
+    "https://deliveryiq-lemon.vercel.app/?date=2018-02-16&state=RJ&delay=24#scenario");
+  assert.match(report, /&lt;em&gt;Rio&lt;\/em&gt;/);
+  assert.match(report, /37 of 173/);
+  assert.match(report, /state=RJ&amp;delay=24#scenario/);
+  assert.match(report, /before notification cooldown/);
+  assert.doesNotMatch(report, /<script\b|<link\b|<img\b/);
+});

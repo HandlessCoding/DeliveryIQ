@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeliveryIQ Operations Lab</title><meta name="description" content="An operations dashboard replaying historical Olist delivery events, with date-aware alerts and a chronological backtest.">
 <link rel="canonical" href="https://deliveryiq-lemon.vercel.app/"><link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./ops.css">
-<script defer src="./ops-data.js"></script><script defer src="./ops.js"></script><script defer src="./lag-data.js"></script><script defer src="./lag.js"></script><script defer src="./scenario-data.js"></script><script defer src="./case-link.js"></script><script defer src="./scenario.js"></script><script defer src="./analyst-data.js"></script><script defer src="./analyst.js"></script></head>
+<script defer src="./ops-data.js"></script><script defer src="./ops.js"></script><script defer src="./lag-data.js"></script><script defer src="./lag.js"></script><script defer src="./scenario-data.js"></script><script defer src="./case-link.js"></script><script defer src="./decision-brief.js"></script><script defer src="./scenario.js"></script><script defer src="./analyst-data.js"></script><script defer src="./analyst.js"></script></head>
 <body><a class="skip" href="#replay">Skip to replay</a>
 <header class="mast"><div class="frame mast-inner"><a href="#" class="logo"><img src="./mark.svg" width="36" height="36" alt=""><span>DeliveryIQ <em>Operations Lab</em></span></a><nav aria-label="Dashboard sections"><a href="#replay">Replay</a><a href="#late-scans">Late scans</a><a href="#scenario">Scenarios</a><a href="#evaluation">Backtest</a><a href="#analyst">Analyst lab</a><a href="#checks">Data checks</a></nav></div></header>
 <main class="frame"><section class="hero"><div><p class="kicker">DELIVERYIQ V2 · PORTFOLIO CASE STUDY</p><h1>A morning in marketplace operations</h1><p>Step through historical order data as a daily replay. See which destinations are falling behind, inspect the evidence, and decide what to investigate first.</p></div><aside><strong>99,441 orders</strong><span>Olist marketplace · Brazil</span><span>Historical replay, not a live feed</span></aside></section>
@@ -39,13 +39,14 @@
 </details>
 <div class="toolbar scenario-toolbar"><label>Scenario date<input type="date" id="scenario-date"></label><label>Scenario state<select id="scenario-state"></select></label><label>Confirmation delay<select id="scenario-delay"></select></label></div>
 <div class="case-share">
-<button type="button" id="scenario-share" disabled>Share this case</button>
+<div class="toolbar"><button type="button" id="scenario-share" disabled>Share this case</button>
+<button type="button" id="scenario-brief" disabled>Download decision brief</button></div>
 <div id="scenario-share-box" class="case-share-box" hidden>
 <label for="scenario-share-url">Link to this case</label>
 <input id="scenario-share-url" type="url" readonly spellcheck="false">
 <button type="button" id="scenario-copy">Copy link</button>
 </div>
-<p id="scenario-share-message" role="status"></p>
+<p id="scenario-share-message" class="case-share-message" role="status"></p>
 </div>
 <p id="scenario-empty" class="insight" hidden></p><p class="sr" id="scenario-status" role="status"></p>
 <div id="scenario-result" class="scenario-result" hidden>
@@ -67,6 +68,11 @@
 <p class="kicker">CAPACITY SIMULATION</p><h2 id="policy-title">Alert Policy Lab</h2>
 <p>What changes when an operations team can investigate only a few flags a day? Both rules keep their original thresholds. Each sent alert consumes one slot and starts a seven-day cooldown.</p>
 <div class="toolbar scenario-toolbar"><label>Daily investigation slots<select id="policy-cap"><option value="1">1 slot</option><option value="2">2 slots</option><option value="3">3 slots</option><option value="all">No cap</option></select></label><label>Simulated case outcome<select id="policy-filter"><option value="all">All cases</option><option value="both">Both rules</option><option value="relative">Adaptive only</option><option value="fixed">Fixed only</option><option value="neither">Neither rule</option></select></label></div>
+<div class="case-share"><button type="button" id="policy-share" disabled>Share this comparison</button>
+<div id="policy-share-box" class="case-share-box" hidden>
+<label for="policy-share-url">Link to this comparison</label><input id="policy-share-url" type="url" readonly spellcheck="false">
+<button type="button" id="policy-copy">Copy comparison link</button></div>
+<p id="policy-share-message" class="case-share-message" role="status"></p></div>
 <p id="policy-scope" class="muted"></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Capacity comparison table"><table><caption class="sr">Capacity comparison by alert policy</caption><thead><tr><th scope="col">Alert policy</th><th scope="col">Historical alerts</th><th scope="col">Peak per day</th><th scope="col">Simulated cases caught</th><th scope="col">Median time to alert</th></tr></thead><tbody id="policy-summary"></tbody></table></div>
 <details class="analyst-details" open><summary>Compare the individual simulated cases</summary><p id="policy-case-summary" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Matched disruptions table"><table><caption class="sr">Matched simulated disruptions by rule</caption><thead><tr><th scope="col">Start date</th><th scope="col">Destination</th><th scope="col">Pattern</th><th scope="col">Adaptive</th><th scope="col">Fixed</th></tr></thead><tbody id="policy-cases"></tbody></table></div></details>

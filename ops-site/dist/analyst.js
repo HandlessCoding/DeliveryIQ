@@ -24,11 +24,17 @@
   }
 
   const mode = $("policy-cap"), filter = $("policy-filter");
+  const links = window.DELIVERY_CASE_LINK;
+  const policyShare = links?.bindShare("policy", base =>
+    links.buildPolicy(base, lab, [mode.value, filter.value]));
+  const incomingPolicy = links?.parsePolicy(window.location.href, lab);
+  if (incomingPolicy?.selection) [mode.value, filter.value] = incomingPolicy.selection;
   const dayCount = n => n === 0 ? "Same day" : n + (n === 1 ? " day" : " days");
   put("policy-scope", lab.start + " to " + lab.end + " · " + lab.planted +
     " seeded cases from the original holdout. Cooldown starts fresh on " + lab.warmup +
     ", when the public snapshot first has a full reference window.");
   function renderPolicy() {
+    policyShare?.clear();
     const chosen = lab.budgets[mode.value];
     if (!chosen) return;
     $("policy-summary").replaceChildren(...[
@@ -54,6 +60,7 @@
   mode.addEventListener("change", renderPolicy);
   filter.addEventListener("change", renderPolicy);
   renderPolicy();
+  if (incomingPolicy?.invalid) policyShare.message("That comparison link could not be opened. Showing the default view.");
 
   const challenge = $("challenge-day"), pick = $("challenge-pick"), reveal = $("challenge-reveal");
   const reset = $("challenge-reset");
