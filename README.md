@@ -17,6 +17,8 @@ cutoff-based decision challenge, and explains qualification and cooldown.
 events, including late confirmations and duplicates. The
 [Incident Workbench](docs/incident-workbench.md) lets visitors triage an
 issued historical alert with a browser-local decision history.
+[Replay Sessions](docs/replay-sessions.md) uses a deterministic Vercel API
+to compare configurable state-days and restore a specific checkpoint.
 
 A Business Intelligence portfolio project: **Given one investigation slot,
 where should marketplace operations look first to reduce late deliveries?**
