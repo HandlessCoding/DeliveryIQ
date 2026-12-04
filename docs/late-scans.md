@@ -17,7 +17,7 @@ outage. Both views use the same 217-order operating cohort and a fixed
 | March 6 | March 7 end-of-day, revised | 38 / 217 | 9.3 | No |
 | March 7 | March 7 end-of-day, distinct operating day | 61 / 287 | 18.7 | Yes |
 
-[Open the live experiment](https://deliveryiq-operations-lab-faris.tidysorbet9.chatgpt.site/#late-scans)
+[Open the live experiment](https://deliveryiq-lemon.vercel.app/#late-scans)
 and select **Reveal late scans**. The original edition and its ID stay visible.
 
 ## Contract

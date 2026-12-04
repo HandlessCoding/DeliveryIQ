@@ -9,6 +9,10 @@ then switches to São Paulo for a case where the count changes without a flag.
 The comparison chart shows all three delays at once; the table underneath
 still reflects only the selected delay.
 
+Use **Share this case** to copy a link that restores the current date,
+destination and delay. The link does not change the historical replay
+selection. Invalid or incomplete links show the standard starting case.
+
 ## Question and findings
 
 If delivery confirmations were received late, how often would the investigation
