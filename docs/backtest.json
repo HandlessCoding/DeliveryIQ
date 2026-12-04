@@ -1,0 +1,705 @@
+{
+  "evaluation": {
+    "relative": {
+      "train": {
+        "rule": {
+          "method": "relative",
+          "threshold": 0.04,
+          "min_excess": 12
+        },
+        "historical_notifications": 4,
+        "notifications_per_week": 0.1,
+        "planted": 21,
+        "detected": 20,
+        "median_days_to_alert": 0.0,
+        "scenarios": [
+          {
+            "start": "2017-04-07",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-04-20",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 3,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-05-03",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-05-16",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-05-29",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-06-11",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-06-24",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-07-07",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-07-20",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-08-02",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-08-15",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-08-28",
+            "state": "RJ",
+            "shape": "gradual",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-09-10",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-09-23",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-10-06",
+            "state": "MG",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 3,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-10-19",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-11-01",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-11-14",
+            "state": "RJ",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-11-27",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-12-10",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": "2017-12-11"
+          },
+          {
+            "start": "2017-12-23",
+            "state": "MG",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          }
+        ]
+      },
+      "holdout": {
+        "rule": {
+          "method": "relative",
+          "threshold": 0.04,
+          "min_excess": 12
+        },
+        "historical_notifications": 22,
+        "notifications_per_week": 0.63,
+        "planted": 18,
+        "detected": 12,
+        "median_days_to_alert": 0.0,
+        "scenarios": [
+          {
+            "start": "2018-01-07",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-01-20",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-02-02",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-02-15",
+            "state": "MG",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-02-28",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-03-13",
+            "state": "RJ",
+            "shape": "short",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": "2018-03-14"
+          },
+          {
+            "start": "2018-03-26",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 3,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-04-08",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-04-21",
+            "state": "RJ",
+            "shape": "gradual",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-05-04",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-05-17",
+            "state": "RJ",
+            "shape": "gradual",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-05-30",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": "2018-06-01"
+          },
+          {
+            "start": "2018-06-12",
+            "state": "RJ",
+            "shape": "short",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-06-25",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-07-08",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-07-21",
+            "state": "RJ",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-08-03",
+            "state": "MG",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-08-16",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          }
+        ]
+      }
+    },
+    "fixed": {
+      "train": {
+        "rule": {
+          "method": "fixed",
+          "threshold": 0.12,
+          "min_excess": 0
+        },
+        "historical_notifications": 11,
+        "notifications_per_week": 0.28,
+        "planted": 21,
+        "detected": 18,
+        "median_days_to_alert": 0.0,
+        "scenarios": [
+          {
+            "start": "2017-04-07",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-04-20",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-05-03",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-05-16",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-05-29",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-06-11",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-06-24",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-07-07",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-07-20",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-08-02",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-08-15",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-08-28",
+            "state": "RJ",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-09-10",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-09-23",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-10-06",
+            "state": "MG",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 3,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-10-19",
+            "state": "SP",
+            "shape": "short",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-11-01",
+            "state": "SP",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-11-14",
+            "state": "RJ",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-11-27",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": "2017-11-27"
+          },
+          {
+            "start": "2017-12-10",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2017-12-23",
+            "state": "MG",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          }
+        ]
+      },
+      "holdout": {
+        "rule": {
+          "method": "fixed",
+          "threshold": 0.12,
+          "min_excess": 0
+        },
+        "historical_notifications": 43,
+        "notifications_per_week": 1.24,
+        "planted": 18,
+        "detected": 12,
+        "median_days_to_alert": 0.5,
+        "scenarios": [
+          {
+            "start": "2018-01-07",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-01-20",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-02-02",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-02-15",
+            "state": "MG",
+            "shape": "short",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-02-28",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 1,
+            "clean_alert": "2018-03-02"
+          },
+          {
+            "start": "2018-03-13",
+            "state": "RJ",
+            "shape": "short",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": "2018-03-16"
+          },
+          {
+            "start": "2018-03-26",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-04-08",
+            "state": "RJ",
+            "shape": "sharp",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-04-21",
+            "state": "RJ",
+            "shape": "gradual",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-05-04",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 3,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-05-17",
+            "state": "RJ",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-05-30",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-06-12",
+            "state": "RJ",
+            "shape": "short",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-06-25",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-07-08",
+            "state": "SP",
+            "shape": "sharp",
+            "detected": true,
+            "days_to_alert": 0,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-07-21",
+            "state": "RJ",
+            "shape": "short",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-08-03",
+            "state": "MG",
+            "shape": "short",
+            "detected": false,
+            "days_to_alert": null,
+            "clean_alert": null
+          },
+          {
+            "start": "2018-08-16",
+            "state": "SP",
+            "shape": "gradual",
+            "detected": true,
+            "days_to_alert": 2,
+            "clean_alert": null
+          }
+        ]
+      }
+    }
+  },
+  "protocol": {
+    "train": [
+      "2017-04-01",
+      "2017-12-31"
+    ],
+    "holdout": [
+      "2018-01-01",
+      "2018-08-31"
+    ],
+    "label": "Seeded disruptions are synthetic. Unmodified notification volume is not a false-positive rate."
+  },
+  "example": [
+    "2018-03-07",
+    "RJ"
+  ],
+  "source_rows": 99441,
+  "state_days": 13746
+}

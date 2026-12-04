@@ -1,4 +1,13 @@
 # DeliveryIQ
+**[Live Operations Lab](https://deliveryiq-operations-lab-faris.tidysorbet9.chatgpt.site/)** · [Late-scan experiment](docs/late-scans.md) · [Replay and backtest](docs/operations-v2.md) · [Walkthrough script](docs/walkthrough.md).
+
+V2 squares what happened with what was known at the time. It replays daily
+operating cohorts, compares two alert rules on a chronological holdout, and
+shows how a revised day can coexist with an immutable as-issued snapshot.
+
+**Try it:** Open the Operations Lab, select **Late scans**, then **Reveal late
+scans**. The originally issued snapshot stays visible while the revised copy
+changes. Follow the [SQL runbook](docs/operations-v2.md) to regenerate it.
 
 A Business Intelligence portfolio project: **Given one investigation slot,
 where should marketplace operations look first to reduce late deliveries?**
@@ -66,7 +75,7 @@ The Windows and Docker Compose commands are documented but not executed.
 For a two-minute walkthrough: start with the state ranking and compare São Paulo
 by count with Rio by rate. Show why a same-day evening delivery is on time in
 the fixture test. Then open the memo to explain how the matched comparison
-changed the decision. A video and deployment are not part of this archive.
+changed the decision. The old dashboard remains available as the v1 baseline.
 
 ## Public website
 
