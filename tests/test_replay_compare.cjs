@@ -26,7 +26,7 @@ function setup(bookmark) {
     if (nodes.has(id)) throw new Error("Duplicate ID: " + id);
     nodes.set(id, {
       value: markup.match(/value="([^"]+)"/)?.[1] || "", hidden: /\bhidden\b/.test(markup),
-      options: [], textContent: "", disabled: false,
+      options: [], textContent: "", disabled: false, dataset: {},
       focus() { focused = id; }, scrollIntoView() {},
       addEventListener(event, handler) { handlers.set(event, handler); },
       replaceChildren(...options) { this.options = options; },
@@ -54,11 +54,18 @@ function setup(bookmark) {
     return Promise.resolve(response(replay(params)));
   }
   nodes.get("state").options = [{value:"RJ", textContent:"Rio de Janeiro"}, {value:"SP", textContent:"São Paulo"}];
-  const document = {getElementById: id => nodes.get(id)};
+  const handlers = new Map();
+  const document = {
+    getElementById: id => nodes.get(id),
+    addEventListener: (event, handler) => handlers.set(event, handler),
+  };
   const Option = function (label, value) { this.label = label; this.value = value; };
   vm.runInNewContext(script, {window, document, Option, AbortController, fetch, setTimeout, clearTimeout, URL, URLSearchParams});
   const node = id => nodes.get("replay-session-" + id);
-  return {node, url, seen, pending, focus: () => focused, share: () => primaryShare[0](url.href)};
+  return {node, url, seen, pending,
+    spotlight: () => nodes.get("replay-sessions").dataset.walkthroughStage,
+    key: key => handlers.get("keydown")({key, preventDefault() {}}),
+    focus: () => focused, share: () => primaryShare[0](url.href)};
 }
 
 test("alternate queries the same cohort, initially matches primary time and keeps the original bookmark", async () => {
@@ -152,9 +159,11 @@ test("reviewer walkthrough guides the cutoff, timely comparison, and final total
   const app = setup(false);
   assert.equal(app.node("guide-cutoff").hidden, true);
   assert.equal(app.seen.length, 0);
+  assert.equal(app.spotlight(), undefined);
   app.node("guide-start").fire("click");
   await settle();
   assert.equal(app.node("guide-cutoff").hidden, false);
+  assert.equal(app.spotlight(), "cutoff");
   assert.equal(app.focus(), "replay-session-guide-cutoff-title");
   assert.match(app.node("guide-cutoff-copy").textContent, /42 of 217 overdue/);
   assert.equal(app.node("frozen").textContent, "42 of 217 overdue");
@@ -164,6 +173,7 @@ test("reviewer walkthrough guides the cutoff, timely comparison, and final total
   await settle();
   assert.equal(app.node("guide-cutoff").hidden, true);
   assert.equal(app.node("guide-comparison").hidden, false);
+  assert.equal(app.spotlight(), "comparison");
   assert.equal(app.focus(), "replay-session-guide-comparison-title");
   assert.match(app.node("guide-comparison-copy").textContent, /38 of 217 overdue, versus 42/);
   assert.equal(app.share(), cutoffShare);
@@ -171,6 +181,7 @@ test("reviewer walkthrough guides the cutoff, timely comparison, and final total
 
   app.node("guide-finish").fire("click");
   assert.equal(app.node("guide-complete").hidden, false);
+  assert.equal(app.spotlight(), "complete");
   assert.equal(app.focus(), "replay-session-guide-complete-title");
   assert.match(app.node("guide-complete-copy").textContent, /Both runs finish at 38 of 217 overdue.*42/);
   assert.equal(app.node("primary-current").textContent, "38 of 217 overdue");
@@ -178,6 +189,8 @@ test("reviewer walkthrough guides the cutoff, timely comparison, and final total
   assert.equal(app.url.href, "https://example.test/");
   assert.equal(app.seen.length, 2);
   app.node("guide-done").fire("click");
+  assert.equal(app.spotlight(), undefined);
+  assert.equal(app.focus(), "replay-session-compare-evidence");
   assert.equal(app.node("guide-complete").hidden, true);
   assert.equal(app.node("alternate-result").hidden, false);
 });
@@ -190,7 +203,9 @@ test("a saved checkpoint does not start the guide, and exiting during a fetch do
   let finish;
   app.pending.push(params => new Promise(resolve => { finish = () => resolve(response(replay(params))); }));
   app.node("guide-open").fire("click");
-  app.node("guide-exit").fire("click");
+  assert.equal(app.spotlight(), "intro");
+  app.key("Escape");
+  assert.equal(app.spotlight(), undefined);
   finish();
   await settle();
   assert.equal(app.node("guide-cutoff").hidden, true);
@@ -213,6 +228,7 @@ test("the walkthrough recovers from a failed sample or alternate without disturb
   await settle();
   assert.equal(app.node("guide-comparison").hidden, true);
   assert.equal(app.node("guide-compare").disabled, false);
+  assert.match(app.node("guide-cutoff-status").textContent, /could not load.*retry/);
   assert.equal(app.share(), base);
   app.node("delay").value = "2";
   app.node("delay").fire("input");
