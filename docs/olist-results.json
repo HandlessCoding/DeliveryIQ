@@ -1,0 +1,120 @@
+{
+  "quality": [
+    {
+      "sla_status": "eligible",
+      "orders": 96470
+    },
+    {
+      "sla_status": "missing_date",
+      "orders": 8
+    },
+    {
+      "sla_status": "not_delivered",
+      "orders": 2963
+    }
+  ],
+  "ranked_states": [
+    {
+      "customer_state": "SP",
+      "eligible": 40494,
+      "late": 1820,
+      "late_pct": "4.49"
+    },
+    {
+      "customer_state": "RJ",
+      "eligible": 12350,
+      "late": 1495,
+      "late_pct": "12.11"
+    },
+    {
+      "customer_state": "MG",
+      "eligible": 11354,
+      "late": 519,
+      "late_pct": "4.57"
+    },
+    {
+      "customer_state": "BA",
+      "eligible": 3256,
+      "late": 396,
+      "late_pct": "12.16"
+    },
+    {
+      "customer_state": "RS",
+      "eligible": 5344,
+      "late": 325,
+      "late_pct": "6.08"
+    },
+    {
+      "customer_state": "SC",
+      "eligible": 3546,
+      "late": 291,
+      "late_pct": "8.21"
+    },
+    {
+      "customer_state": "ES",
+      "eligible": 1995,
+      "late": 214,
+      "late_pct": "10.73"
+    },
+    {
+      "customer_state": "PR",
+      "eligible": 4923,
+      "late": 199,
+      "late_pct": "4.04"
+    }
+  ],
+  "matched_hotspots": [
+    {
+      "state": "SP",
+      "all_late_orders": 1820,
+      "all_eligible": 40494,
+      "matched_orders": 24725,
+      "matched_late": 1128,
+      "expected_at_peer_rates": "2542.4",
+      "difference_from_peer_rates": "-1414.4"
+    },
+    {
+      "state": "RJ",
+      "all_late_orders": 1495,
+      "all_eligible": 12350,
+      "matched_orders": 7207,
+      "matched_late": 1129,
+      "expected_at_peer_rates": "481.1",
+      "difference_from_peer_rates": "647.9"
+    }
+  ],
+  "hotspot_stages": [
+    {
+      "customer_state": "RJ",
+      "late": false,
+      "eligible": 10855,
+      "usable_handoff": 10835,
+      "median_pre_carrier_days": "2.13",
+      "median_transit_days": "7.92"
+    },
+    {
+      "customer_state": "RJ",
+      "late": true,
+      "eligible": 1495,
+      "usable_handoff": 1495,
+      "median_pre_carrier_days": "3.12",
+      "median_transit_days": "30.17"
+    },
+    {
+      "customer_state": "SP",
+      "late": false,
+      "eligible": 38674,
+      "usable_handoff": 38609,
+      "median_pre_carrier_days": "2.10",
+      "median_transit_days": "4.24"
+    },
+    {
+      "customer_state": "SP",
+      "late": true,
+      "eligible": 1820,
+      "usable_handoff": 1818,
+      "median_pre_carrier_days": "4.71",
+      "median_transit_days": "14.98"
+    }
+  ]
+}
