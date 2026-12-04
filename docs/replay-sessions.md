@@ -20,6 +20,24 @@ open the server reconstructs the schedule deterministically. A mismatched
 version is rejected by the client rather than silently presenting a different
 result. The server does not persist replay state or store incident notes.
 
+## Interactive tours
+
+Select **Explore the guided tour** from the homepage to start at Daily
+Operations or choose a chapter. The tour spotlights real dashboard controls
+and evidence, from alert inspection through the workbench and source limits.
+Use **Next step**, **Back**, **Chapters**, or **Exit tour**. The tour itself
+does not change settings, download files, or write practice notes.
+
+For the shorter replay-only walkthrough, select **Just the Rio replay** from
+the homepage, or **Start walkthrough**
+in Replay Sessions. The inline guide starts Rio on March 6, 2018 at the
+cutoff, compares a zero-delay run for the same date, then reveals both final
+counts. Each step spotlights its evidence and dims the rest of the page.
+Exit, press Escape, or move focus to a manual control to restore the full
+view. Finishing leaves the comparison open. Opening an existing checkpoint does
+not start the walkthrough. The guide itself is not stored in a link or sent
+to a server; the existing share button still links to the primary checkpoint.
+
 ## Contract
 
 `GET /api/replay?date=2018-03-06&state=RJ&delay=8&duplicates=50&step=0`

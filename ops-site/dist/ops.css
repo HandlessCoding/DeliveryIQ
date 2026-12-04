@@ -31,3 +31,50 @@
 .replay-run-compare th,.replay-run-compare td{text-align:start;vertical-align:top;overflow-wrap:anywhere}
 .replay-run-compare th:first-child{width:32%}
 #replay-session-alternate-status:empty{display:none}
+
+.review-start{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.5rem .85rem;border-radius:.55rem;background:#075b4d;color:#fff;text-decoration:none;font-weight:730}
+.review-start:hover{background:#064c41}.review-start:focus-visible{outline:3px solid #167562;outline-offset:3px}
+.review-guide,.review-hint{padding:.85rem 1rem;margin:1rem 0;border:1px solid #badbd2;border-left:4px solid #167562;border-radius:.55rem;background:#eef8f5}
+.review-hint .toolbar{margin:0}
+.review-guide{scroll-margin-top:1rem}.review-guide h3,.review-hint h3,.review-hint h4{margin:0 0 .35rem;font-size:1.05rem;letter-spacing:0}
+.review-guide p,.review-hint p{margin:0 0 .65rem}.review-guide p[role="status"]{margin:.6rem 0 0}
+.review-guide .toolbar{margin:0;gap:.45rem}.review-guide button,.review-hint button{min-height:2.75rem;max-width:100%}
+.review-guide [tabindex="-1"]:focus,.review-hint [tabindex="-1"]:focus{outline:2px solid #167562;outline-offset:3px}
+
+/* The veil has no hit area. The active card stays in normal document flow. */
+.review-dimmer{display:none;position:fixed;inset:0;z-index:4;background:rgba(42,49,54,.48);pointer-events:none}
+#replay-sessions[data-walkthrough-stage] .review-dimmer{display:block}
+#replay-sessions[data-walkthrough-stage="intro"] .review-guide,
+#replay-sessions[data-walkthrough-stage="cutoff"] #replay-session-guide-cutoff-panel,
+#replay-sessions:is([data-walkthrough-stage="comparison"],[data-walkthrough-stage="complete"]) #replay-session-guide-compare-panel{
+  position:relative;z-index:5;outline:2px solid #167562;outline-offset:3px;scroll-margin-block:1rem
+}
+#replay-sessions[data-walkthrough-stage="cutoff"] #replay-session-guide-cutoff-panel{grid-column:1/-1;grid-row:1}
+#replay-sessions[data-walkthrough-stage="cutoff"] #replay-session-integrity{display:none}
+#replay-session-guide-cutoff{margin:.65rem 0 0}
+#replay-sessions:is([data-walkthrough-stage="comparison"],[data-walkthrough-stage="complete"]) #replay-session-guide-compare-panel{
+  padding:.65rem .8rem .8rem;background:#fff;border-radius:.65rem
+}
+#replay-sessions:is([data-walkthrough-stage="comparison"],[data-walkthrough-stage="complete"]) .review-hint{margin-top:0}
+#replay-sessions[data-walkthrough-stage="comparison"] #replay-session-guide-compare-panel tbody tr:not([data-guide-evidence~="comparison"]),
+#replay-sessions[data-walkthrough-stage="complete"] #replay-session-guide-compare-panel tbody tr:not([data-guide-evidence~="complete"]){display:none}
+
+/* Full-site tour: real dashboard controls stay usable above the visual veil. */
+.tour-hero-actions,.site-tour-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem}
+.tour-hero-actions button,.site-tour-menu button,.site-tour-buttons button{min-height:44px}
+.site-tour-menu h2,.site-tour-step h2{font-size:1.2rem;margin:0 0 .4rem;letter-spacing:0}
+.site-tour-menu [tabindex="-1"],.site-tour-step [tabindex="-1"]{scroll-margin-top:3rem}
+.site-tour-chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.5rem;margin-top:.65rem}
+.site-tour-chapters button{text-align:left}
+.site-tour-step{margin:.65rem 0}.site-tour-step p:last-of-type{margin-bottom:0}
+.site-tour-veil{display:none;position:fixed;z-index:7;inset:0;background:rgba(42,49,54,.48);pointer-events:none}
+.site-tour-on .site-tour-veil{display:block}
+.site-tour-on .site-tour-step{position:relative;z-index:11}
+.site-tour-on .site-tour-target{position:relative;z-index:8}
+.site-tour-on .site-tour-target{background-color:#fff;outline:2px solid #167562;outline-offset:2px;border-radius:.45rem}
+.site-tour-on .site-tour-target:focus-within{z-index:9}
+.site-tour-controls{position:fixed;z-index:10;bottom:max(.45rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 1rem);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.25rem .75rem;padding:.45rem .55rem;background:#f5fbf8;border:1px solid #167562;border-radius:.7rem;box-shadow:0 3px 16px #14293335;font-size:.9rem}
+.site-tour-buttons{gap:.3rem;justify-content:center}
+.site-tour-buttons button{padding:.35rem .55rem}
+.site-tour-on{padding-bottom:6.4rem}
+@media(max-width:540px){.site-tour-step{padding:.65rem .75rem}.site-tour-controls{width:max-content}}
