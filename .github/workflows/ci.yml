@@ -47,7 +47,7 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Verify analyst export freshness
         run: python -m scripts.export_analyst --check
-      - name: Check browser scripts and the scenario export
+      - name: Check browser scripts and analytical workflows
         run: |
           for file in website/*.js ops-site/dist/*.js; do node --check "$file"; done
-          node --test tests/test_scenario_export.cjs
+          node --test tests/*.cjs
